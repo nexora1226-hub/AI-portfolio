@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * n8n Account Migrator CLI
- * Migrates workflows and credentials between n8n instances, verifies target
- * endpoints, and safely deletes source workflows/credentials only when
- * --confirm-delete-source is explicitly provided.
+ * n8n Account Migrator Helper CLI (No n8n REST API Key Required)
+ * Designed for n8n Cloud plans without /api/v1 access (uses MCP + Google Drive + UI / Webhook verification):
+ *  - --phase=prepare : Normalizes exported workflow JSONs in --backup-dir for clean n8n UI/MCP import
+ *  - --phase=verify  : Verifies target /healthz, CORS OPTIONS preflights, and GET /webhook/sales-demo-sheet
  */
 
 import fs from 'node:fs';
@@ -36,8 +36,7 @@ function parseArgs(argv) {
 function loadEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return {};
   const out = {};
-  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
-  for (const raw of lines) {
+  for (const raw of fs.readFileSync(filePath, 'utf8').split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     const eq = line.indexOf('=');
@@ -52,52 +51,45 @@ function loadEnvFile(filePath) {
   return out;
 }
 
-async function n8nFetch(baseUrl, apiKey, endpoint, options = {}) {
-  const url = `${baseUrl.replace(/\/+$/, '')}${endpoint}`;
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      'X-N8N-API-KEY': apiKey,
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-  });
-  const text = await res.text();
-  let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = { raw: text };
-  }
-  if (!res.ok) {
-    throw new Error(`${options.method || 'GET'} ${endpoint} -> HTTP ${res.status}: ${JSON.stringify(data)}`);
-  }
-  return data;
-}
-
-function sanitizeWorkflowForImport(wf, targetCredMap) {
-  const nodes = (wf.nodes || []).map((n) => {
-    const cloned = structuredClone(n);
-    if (cloned.credentials && typeof cloned.credentials === 'object') {
-      for (const [credType, credRef] of Object.entries(cloned.credentials)) {
-        const match =
-          targetCredMap.get(`${credType}::${credRef?.name || ''}`) ||
-          targetCredMap.get(`${credType}::*`);
-        if (match) {
-          cloned.credentials[credType] = { id: match.id, name: match.name };
-        }
-      }
-    }
-    return cloned;
-  });
-
+function sanitizeWorkflowJson(wf) {
   return {
     name: wf.name,
-    nodes,
+    nodes: wf.nodes || [],
     connections: wf.connections || {},
+    pinData: wf.pinData || {},
     settings: wf.settings || { executionOrder: 'v1' },
-    staticData: wf.staticData ?? null,
+    meta: wf.meta || {},
+    tags: Array.isArray(wf.tags) ? wf.tags : [],
   };
+}
+
+async function verifyTarget(targetUrl) {
+  const base = targetUrl.replace(/\/+$/, '');
+  const health = await fetch(`${base}/healthz`);
+  console.log(`[verify] GET ${base}/healthz -> HTTP ${health.status}`);
+  if (!health.ok) throw new Error(`Target /healthz failed with HTTP ${health.status}`);
+
+  const webhookPaths = [
+    'ai-automation-scope-inquiry',
+    'website-contact-transmit',
+    'whatsapp-wasender-sales',
+    'sales-agent-web-demo',
+    'medical-ai-assistant',
+  ];
+  for (const p of webhookPaths) {
+    const opt = await fetch(`${base}/webhook/${p}`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://ai-portfolio-bice-iota.vercel.app',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    });
+    console.log(`[verify] OPTIONS /webhook/${p} -> HTTP ${opt.status}`);
+  }
+
+  const sheet = await fetch(`${base}/webhook/sales-demo-sheet`);
+  console.log(`[verify] GET /webhook/sales-demo-sheet -> HTTP ${sheet.status}`);
 }
 
 async function run() {
@@ -109,198 +101,37 @@ async function run() {
   };
   const cfg = (k) => process.env[k] || envFromFile[k] || '';
 
-  const phase = String(args.phase || 'all').toLowerCase();
-  const dryRun = Boolean(args['dry-run']);
-  const confirmDeleteSource = Boolean(args['confirm-delete-source']);
-
-  const sourceUrl = String(args['source-url'] || cfg('SOURCE_N8N_URL')).replace(/\/+$/, '');
-  const sourceKey = String(args['source-key'] || cfg('SOURCE_N8N_API_KEY'));
+  const phase = String(args.phase || 'verify').toLowerCase();
   const targetUrl = String(args['target-url'] || cfg('TARGET_N8N_URL')).replace(/\/+$/, '');
-  const targetKey = String(args['target-key'] || cfg('TARGET_N8N_API_KEY'));
   const backupDir = path.resolve(cwd, String(args['backup-dir'] || 'n8n-migration-backups'));
 
-  if (!sourceUrl || !sourceKey) {
-    console.error('Missing SOURCE_N8N_URL or SOURCE_N8N_API_KEY (via flags or .env.migration).');
-    process.exit(1);
-  }
-  if ((phase !== 'export' && phase !== 'cleanup') && (!targetUrl || !targetKey)) {
-    console.error('Missing TARGET_N8N_URL or TARGET_N8N_API_KEY (via flags or .env.migration).');
-    process.exit(1);
-  }
-
-  console.log(`[n8n-migrate] phase=${phase} dryRun=${dryRun} source=${sourceUrl} target=${targetUrl || '(none)'}`);
-
-  // 1. EXPORT
-  let sourceWorkflows = [];
-  let sourceCredentials = [];
-  if (['all', 'export', 'import', 'cleanup'].includes(phase)) {
-    const wfRes = await n8nFetch(sourceUrl, sourceKey, '/api/v1/workflows?limit=250');
-    sourceWorkflows = wfRes?.data || wfRes || [];
-    const credRes = await n8nFetch(sourceUrl, sourceKey, '/api/v1/credentials?limit=250').catch(() => ({ data: [] }));
-    sourceCredentials = credRes?.data || credRes || [];
-    console.log(`[export] Found ${sourceWorkflows.length} workflows and ${sourceCredentials.length} credentials on source.`);
-
-    if (!dryRun && ['all', 'export'].includes(phase)) {
-      fs.mkdirSync(backupDir, { recursive: true });
-      for (const wf of sourceWorkflows) {
-        const safeName = `${wf.id}_${String(wf.name || 'workflow').replace(/[^a-zA-Z0-9_-]+/g, '_')}.json`;
-        fs.writeFileSync(path.join(backupDir, safeName), JSON.stringify(wf, null, 2), 'utf8');
-      }
-      fs.writeFileSync(
-        path.join(backupDir, '_credentials_metadata.json'),
-        JSON.stringify(sourceCredentials, null, 2),
-        'utf8'
-      );
-      console.log(`[export] Saved backup JSONs to ${backupDir}`);
+  if (phase === 'prepare') {
+    if (!fs.existsSync(backupDir)) {
+      console.error(`[prepare] Backup directory not found: ${backupDir}`);
+      process.exit(1);
     }
-    if (phase === 'export') return;
+    const files = fs.readdirSync(backupDir).filter((f) => f.endsWith('.json') && !f.startsWith('_'));
+    for (const file of files) {
+      const fullPath = path.join(backupDir, file);
+      const raw = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+      const clean = sanitizeWorkflowJson(raw);
+      fs.writeFileSync(fullPath, JSON.stringify(clean, null, 2), 'utf8');
+      console.log(`[prepare] Normalized ${file} (${clean.nodes.length} nodes)`);
+    }
+    return;
   }
 
-  // 2. PROVISION CREDENTIALS ON TARGET
-  if (['all', 'provision', 'import'].includes(phase)) {
-    const targetCredRes = await n8nFetch(targetUrl, targetKey, '/api/v1/credentials?limit=250').catch(() => ({ data: [] }));
-    const targetCreds = targetCredRes?.data || targetCredRes || [];
-    const hasType = (t) => targetCreds.some((c) => c.type === t);
-
-    const toCreate = [];
-    if (!hasType('openRouterApi') && cfg('OPENROUTER_API_KEY')) {
-      toCreate.push({ name: 'OpenRouter account', type: 'openRouterApi', data: { apiKey: cfg('OPENROUTER_API_KEY') } });
+  if (phase === 'verify') {
+    if (!targetUrl) {
+      console.error('Missing TARGET_N8N_URL (via --target-url or .env.migration).');
+      process.exit(1);
     }
-    if (!hasType('httpBearerAuth') && cfg('WASENDER_BEARER_TOKEN')) {
-      toCreate.push({ name: 'Bearer Auth account', type: 'httpBearerAuth', data: { token: cfg('WASENDER_BEARER_TOKEN') } });
-    }
-    if (!hasType('gmailOAuth2') && cfg('GOOGLE_OAUTH_CLIENT_ID') && cfg('GOOGLE_OAUTH_CLIENT_SECRET')) {
-      toCreate.push({
-        name: 'Gmail account',
-        type: 'gmailOAuth2',
-        data: { clientId: cfg('GOOGLE_OAUTH_CLIENT_ID'), clientSecret: cfg('GOOGLE_OAUTH_CLIENT_SECRET') },
-      });
-    }
-    if (!hasType('googleSheetsOAuth2Api') && cfg('GOOGLE_OAUTH_CLIENT_ID') && cfg('GOOGLE_OAUTH_CLIENT_SECRET')) {
-      toCreate.push({
-        name: 'Google Sheets account',
-        type: 'googleSheetsOAuth2Api',
-        data: { clientId: cfg('GOOGLE_OAUTH_CLIENT_ID'), clientSecret: cfg('GOOGLE_OAUTH_CLIENT_SECRET') },
-      });
-    }
-
-    for (const item of toCreate) {
-      if (dryRun) {
-        console.log(`[provision][dry-run] Would create credential ${item.name} (${item.type})`);
-      } else {
-        const created = await n8nFetch(targetUrl, targetKey, '/api/v1/credentials', {
-          method: 'POST',
-          body: JSON.stringify(item),
-        });
-        console.log(`[provision] Created ${item.name} (${item.type}) -> id=${created?.id}`);
-      }
-    }
-
-    const refreshed = dryRun
-      ? targetCreds
-      : ((await n8nFetch(targetUrl, targetKey, '/api/v1/credentials?limit=250').catch(() => ({ data: [] })))?.data || []);
-
-    const missingOAuth = [];
-    for (const reqType of ['gmailOAuth2', 'googleSheetsOAuth2Api']) {
-      if (!refreshed.some((c) => c.type === reqType)) missingOAuth.push(reqType);
-    }
-    if (missingOAuth.length > 0) {
-      console.log(
-        `[provision] ACTION NEEDED: Connect OAuth2 in ${targetUrl} UI for: ${missingOAuth.join(', ')} (or set GOOGLE_OAUTH_CLIENT_ID / GOOGLE_OAUTH_CLIENT_SECRET in .env.migration, then click Connect in UI).`
-      );
-      if (phase === 'provision') return;
-    }
-    if (phase === 'provision') return;
+    await verifyTarget(targetUrl);
+    return;
   }
 
-  // 3. IMPORT & ACTIVATE ON TARGET
-  if (['all', 'import'].includes(phase)) {
-    const targetCredRes = await n8nFetch(targetUrl, targetKey, '/api/v1/credentials?limit=250').catch(() => ({ data: [] }));
-    const targetCreds = targetCredRes?.data || targetCredRes || [];
-    const targetCredMap = new Map();
-    for (const c of targetCreds) {
-      targetCredMap.set(`${c.type}::${c.name}`, c);
-      if (!targetCredMap.has(`${c.type}::*`)) targetCredMap.set(`${c.type}::*`, c);
-    }
-
-    const existingTargetWfs = (await n8nFetch(targetUrl, targetKey, '/api/v1/workflows?limit=250'))?.data || [];
-    const existingByName = new Map(existingTargetWfs.map((w) => [w.name, w]));
-
-    for (const wf of sourceWorkflows) {
-      const payload = sanitizeWorkflowForImport(wf, targetCredMap);
-      const existing = existingByName.get(wf.name);
-      if (dryRun) {
-        console.log(`[import][dry-run] Would ${existing ? 'update' : 'create'} "${wf.name}" (active=${wf.active})`);
-        continue;
-      }
-
-      let saved;
-      if (existing) {
-        saved = await n8nFetch(targetUrl, targetKey, `/api/v1/workflows/${existing.id}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload),
-        });
-      } else {
-        saved = await n8nFetch(targetUrl, targetKey, '/api/v1/workflows', {
-          method: 'POST',
-          body: JSON.stringify(payload),
-        });
-      }
-      const targetId = saved?.id || existing?.id;
-      console.log(`[import] ${existing ? 'Updated' : 'Created'} "${wf.name}" -> id=${targetId}`);
-
-      if (wf.active && targetId) {
-        try {
-          await n8nFetch(targetUrl, targetKey, `/api/v1/workflows/${targetId}/activate`, { method: 'POST' });
-          console.log(`[import] Activated "${wf.name}" (${targetId})`);
-        } catch (err) {
-          console.warn(`[import] Could not activate "${wf.name}" (${targetId}): ${err.message}`);
-        }
-      }
-    }
-    if (phase === 'import') return;
-  }
-
-  // 4. VERIFY TARGET HEALTH
-  if (['all', 'verify'].includes(phase)) {
-    const healthRes = await fetch(`${targetUrl}/healthz`);
-    console.log(`[verify] GET ${targetUrl}/healthz -> HTTP ${healthRes.status}`);
-    if (!healthRes.ok) {
-      throw new Error(`Target healthz failed with HTTP ${healthRes.status}`);
-    }
-    if (phase === 'verify') return;
-  }
-
-  // 5. CLEANUP SOURCE (GATED BY --confirm-delete-source)
-  if (['all', 'cleanup'].includes(phase)) {
-    console.log(`[cleanup] Source account: ${sourceUrl}`);
-    console.log(`[cleanup] Workflows queued for deletion (${sourceWorkflows.length}):`);
-    for (const wf of sourceWorkflows) console.log(`  - ${wf.id} | ${wf.name}`);
-    console.log(`[cleanup] Credentials queued for deletion (${sourceCredentials.length}):`);
-    for (const c of sourceCredentials) console.log(`  - ${c.id} | ${c.name} (${c.type})`);
-
-    if (!confirmDeleteSource) {
-      console.log('[cleanup] STOPPED: Pass --confirm-delete-source after final user confirmation to delete source workflows & credentials.');
-      return;
-    }
-    if (dryRun) {
-      console.log('[cleanup][dry-run] Would delete all listed source workflows and credentials.');
-      return;
-    }
-
-    for (const wf of sourceWorkflows) {
-      if (wf.active) {
-        await n8nFetch(sourceUrl, sourceKey, `/api/v1/workflows/${wf.id}/deactivate`, { method: 'POST' }).catch(() => {});
-      }
-      await n8nFetch(sourceUrl, sourceKey, `/api/v1/workflows/${wf.id}`, { method: 'DELETE' });
-      console.log(`[cleanup] Deleted source workflow ${wf.id} (${wf.name})`);
-    }
-    for (const c of sourceCredentials) {
-      await n8nFetch(sourceUrl, sourceKey, `/api/v1/credentials/${c.id}`, { method: 'DELETE' });
-      console.log(`[cleanup] Deleted source credential ${c.id} (${c.name})`);
-    }
-    console.log('[cleanup] Source account cleanup complete.');
-  }
+  console.error(`Unknown phase "${phase}". Use --phase=prepare or --phase=verify.`);
+  process.exit(1);
 }
 
 run().catch((err) => {
