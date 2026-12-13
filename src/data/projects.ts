@@ -137,27 +137,34 @@ export const projects: ProjectItem[] = [
   {
     id: "cid-incident-reporting",
     title: "CID Incident Reporting & Dispatch Automation",
-    subtitle: "Emergency Crime & Incident Triage Pipeline",
+    subtitle: "Bengali Form Intake, OpenRouter AI Triage, Data Table & Multi-Channel Dispatch",
     category: "Workflow Automation",
     complexity: "Standard",
-    shortDescription: "An encrypted automated incident reporting intake with 6 critical data fields, emergency level triage, and multi-channel instant dispatch.",
-    fullDescription: "Built for rapid response operations, this workflow uses an n8n Form Trigger ('তদন্তকারী অভিযোগ দাখিল ফর্ম') capturing phone number, full name, email, incident location, timestamp, and incident description. Automatically assesses urgency, logs to a centralized secure datastore, and triggers emergency alert dispatches.",
+    shortDescription: "11-node n8n workflow (1ysSLooyOASl69rq) capturing 6 verified Bengali incident fields, validating input, classifying urgency & geolocation via OpenRouter AI with fallback, logging to cid_incidents Data Table, and dispatching Gmail & Telegram alerts.",
+    fullDescription: "Built for rapid response operations (AI Portfolio - CID Incident Reporting & Dispatch, 1ysSLooyOASl69rq). Field officers submit 6 required fields (phone, fullName, email, incidentLocation, incidentTimestamp, incidentDescription) through the Bengali Form Trigger ('তদন্তকারী অভিযোগ দাখিল ফর্ম'). After field validation, Urgency & Geo Classifier (OpenRouter Chat Model + Structured Output Parser, backed by Fallback Triage Classification) assigns priority_flag, urgency_level, geo_category, and triage_summary, logs the record to the cid_incidents n8n Data Table, and dispatches alerts via Telegram Incident Alert and Gmail OAuth2 (Email Notification) with Record Dispatch Error handling.",
     image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
     featured: false,
     metrics: [
       { label: "Fields Processed", value: "6 Verified Fields" },
-      { label: "Dispatch Speed", value: "< 800ms" },
-      { label: "Triage Alert", value: "Priority Flagging" },
-      { label: "Security", value: "Encrypted Payload" }
+      { label: "AI Triage", value: "OpenRouter + Fallback" },
+      { label: "Datastore", value: "cid_incidents Table" },
+      { label: "Dispatch", value: "Gmail + Telegram" }
     ],
-    tools: ["n8n Form Trigger", "Multi-channel Alert", "Incident Classifier", "Data Datastore", "Bengali Form"],
+    tools: [
+      "n8n Form Trigger",
+      "OpenRouter AI Classifier",
+      "Structured JSON Parser",
+      "n8n Data Table (cid_incidents)",
+      "Gmail OAuth2",
+      "Telegram Bot API"
+    ],
     highlights: [
-      "Streamlined Bengali incident submission form for field agents",
-      "Automatic geolocation categorization and urgency tagging",
-      "Real-time dispatch alerts to investigative officers via Email & Telegram",
-      "Audit trail logging with immutable timestamping"
+      "Bengali intake form ('তদন্তকারী অভিযোগ দাখিল ফর্ম') capturing phone, fullName, email, location, timestamp & description",
+      "Urgency & Geo Classifier powered by OpenRouter Chat Model + Parse Triage Output with deterministic Fallback Triage Classification",
+      "Persistent incident logging into n8n Data Table (cid_incidents) with priority_flag & geo_category",
+      "Multi-channel alert dispatch via Gmail OAuth2 & Telegram Bot API with Record Dispatch Error isolation"
     ],
-    workflowDetails: "Form Trigger -> Data Validation -> Urgency Classifier -> Incident DB Record -> Telegram Incident Alert + Email Notification."
+    workflowDetails: "তদন্তকারী অভিযোগ দাখিল ফর্ম (Form Trigger) -> Validate Incident Fields -> Urgency & Geo Classifier (OpenRouter + Structured Parser / Fallback) -> Incident DB Record (cid_incidents Data Table) -> Telegram Incident Alert + Email Notification (Gmail OAuth2)."
   },
   {
     id: "stock-market-vision-agent",
