@@ -10,19 +10,19 @@ const PROJECT_CONFIG = {
     defaultLimit: 5,
     getWebhookUrl: () =>
       process.env.N8N_DOCTOR_WEBHOOK_URL ||
-      'https://guss006.app.n8n.cloud/webhook/medical-ai-assistant',
+      'https://guss009.app.n8n.cloud/webhook/medical-ai-assistant',
   },
   'facebook-sales-agent': {
     defaultLimit: 20,
     getWebhookUrl: () =>
       process.env.N8N_SALES_WEBHOOK_URL ||
-      'https://guss006.app.n8n.cloud/webhook/sales-agent-web-demo',
+      'https://guss009.app.n8n.cloud/webhook/sales-agent-web-demo',
   },
   'whatsapp-business-engine': {
     defaultLimit: 20,
     getWebhookUrl: () =>
       process.env.N8N_WHATSAPP_WEBHOOK_URL ||
-      'https://guss006.app.n8n.cloud/webhook/sales-agent-web-demo',
+      'https://guss009.app.n8n.cloud/webhook/sales-agent-web-demo',
   },
 } as const;
 

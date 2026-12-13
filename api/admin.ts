@@ -81,7 +81,7 @@ const DEMO_PROJECTS = [
 ] as const;
 
 async function measureN8nHealth(): Promise<{ n8nPingMs: number; n8nHealthy: boolean }> {
-  const healthUrl = process.env.N8N_HEALTH_URL || 'https://guss006.app.n8n.cloud/healthz';
+  const healthUrl = process.env.N8N_HEALTH_URL || 'https://guss009.app.n8n.cloud/healthz';
   const start = Date.now();
   try {
     const res = await fetch(healthUrl, {
@@ -92,7 +92,7 @@ async function measureN8nHealth(): Promise<{ n8nPingMs: number; n8nHealthy: bool
       return { n8nPingMs: Math.max(1, Date.now() - start), n8nHealthy: true };
     }
     const optStart = Date.now();
-    const optRes = await fetch('https://guss006.app.n8n.cloud/webhook/medical-ai-assistant', {
+    const optRes = await fetch('https://guss009.app.n8n.cloud/webhook/medical-ai-assistant', {
       method: 'OPTIONS',
       signal: AbortSignal.timeout(5000),
     });

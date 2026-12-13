@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_N8N_SALES_SHEET_WEBHOOK_URL =
-  'https://guss006.app.n8n.cloud/webhook/sales-demo-sheet';
+  'https://guss009.app.n8n.cloud/webhook/sales-demo-sheet';
 
 function getSupabaseAdmin(): SupabaseClient | null {
   const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
