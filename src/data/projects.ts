@@ -162,27 +162,29 @@ export const projects: ProjectItem[] = [
   {
     id: "stock-market-vision-agent",
     title: "Stock Market Vision & Analysis Agent",
-    subtitle: "Parent + Sub-Workflow Candlestick Chart Vision Analysis",
+    subtitle: "Live DSE LankaBangla OHLCV Pipeline & Structured AI Analyst",
     category: "AI Agents",
     complexity: "Advanced",
-    shortDescription: "Dual-workflow architecture analyzing stock tickers via Telegram, generating candlestick charts, and utilizing Vision AI to diagnose market setups.",
-    fullDescription: "Receives a stock ticker (e.g., AAPL, MSFT) via Telegram Trigger. The Parent Agent executes a custom sub-workflow tool that pulls chart data, renders visual candlestick graphics, and passes the imagery to a Multimodal Vision LLM to return comprehensive technical indicator and support/resistance summaries.",
+    shortDescription: "Live n8n workflow (JrqKA0O8xdqNgBd3) scraping Dhaka Stock Exchange OHLCV archives from LankaBangla, parsing price tables, and generating structured BUY/HOLD/SELL/AVOID reports via OpenRouter AI.",
+    fullDescription: "Triggered by an interactive in-app analyzer or POST /webhook/ai-portfolio-stock-market, the workflow validates the stock symbol and date range, fetches live OHLCV archives from LankaBangla (with 3x auto-retry), strips HTML and parses numeric candle rows, and runs an AI Stock Analyst (OpenRouter) with a structured JSON output parser returning trend, momentum, support/resistance, entry zone, stop loss, targets, and risk-reward.",
     image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80",
     featured: true,
+    demoAvailable: true,
+    demoBadge: "Live Demo • Stock Analyzer",
     metrics: [
-      { label: "Architecture", value: "Parent + Sub-Workflow" },
-      { label: "Analysis Mode", value: "Multimodal Vision AI" },
-      { label: "Input Trigger", value: "Telegram Bot / Manual" },
-      { label: "Data Source", value: "Live Chart Generator" }
+      { label: "Data Source", value: "LankaBangla Live" },
+      { label: "Output", value: "OHLCV + AI JSON" },
+      { label: "Endpoint", value: "POST Webhook" },
+      { label: "AI Model", value: "OpenRouter Free" }
     ],
-    tools: ["Telegram Trigger", "Sub-Workflow Tool", "Vision AI", "Chart Generator", "JavaScript Parser"],
+    tools: ["n8n Webhook", "LankaBangla HTTP", "HTML Table Parser", "OpenRouter AI Agent", "Structured JSON Parser"],
     highlights: [
-      "Parent agent orchestrates modular sub-workflows dynamically",
-      "Computer vision extracts patterns, EMA crossovers & trend lines",
-      "Actionable risk-reward breakdowns sent back directly to user's Telegram",
-      "Zero latency bottleneck with asynchronous chart rendering"
+      "Live DSE stock OHLCV scraping from LankaBangla PriceArchive with 3x retry resilience",
+      "JavaScript HTML parser detecting symbol column offsets and cleaning candle series",
+      "Structured AI Stock Analyst returning BUY/HOLD/SELL/AVOID, support, resistance & targets",
+      "Interactive in-website price chart & technical report modal powered by JrqKA0O8xdqNgBd3"
     ],
-    workflowDetails: "Telegram /ticker command -> Parent Agent -> Execute Sub-Workflow 'get_stock_chart' -> Generate & Encode Chart -> Gemini Vision AI -> Return Technical Report."
+    workflowDetails: "POST /webhook/ai-portfolio-stock-market -> Validate Stock Request -> Fetch LankaBangla Stock Data (3x Retry) -> Parse Stock Price Table -> AI Stock Analyst (OpenRouter + Structured JSON Parser) -> Respond 200 Stock Analysis."
   },
   {
     id: "saas-thumbnail-generator",

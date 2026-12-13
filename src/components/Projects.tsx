@@ -10,6 +10,7 @@ import { getIcon } from '../utils/icons';
 import { useAuth } from '../contexts/AuthContext';
 import { trackTelemetry } from '../lib/telemetry';
 import { ScopeFormModal } from './ScopeFormModal';
+import { StockAnalyzerModal } from './StockAnalyzerModal';
 
 const DEFAULT_VISIBLE_PROJECTS = 9;
 
@@ -178,6 +179,8 @@ const ProjectCard: React.FC<{
                   ? 'Test WhatsApp Bot (20 Free SMS)'
                   : project.id === 'application-confirmation-email'
                   ? 'Open Live Scope Form'
+                  : project.id === 'stock-market-vision-agent'
+                  ? 'Launch Stock Analyzer'
                   : 'Test Live Chatbot (5 Free SMS)'}
               </span>
               {getIcon('ArrowRight', { size: 14 })}
@@ -236,11 +239,14 @@ export const Projects: React.FC = () => {
   const [showAllProjects, setShowAllProjects] = useState<boolean>(false);
   const [activeModalProject, setActiveModalProject] = useState<ProjectItem | null>(null);
   const [scopeFormOpen, setScopeFormOpen] = useState<boolean>(false);
+  const [stockModalOpen, setStockModalOpen] = useState<boolean>(false);
   const { user, openAuthModal, openDemoModal } = useAuth();
 
   const handleOpenDemo = (project: ProjectItem) => {
     if (project.id === 'application-confirmation-email') {
       setScopeFormOpen(true);
+    } else if (project.id === 'stock-market-vision-agent') {
+      setStockModalOpen(true);
     } else {
       openDemoModal(project);
     }
@@ -393,6 +399,8 @@ export const Projects: React.FC = () => {
                     ? 'MessageSquare'
                     : demoProj.id === 'application-confirmation-email'
                     ? 'Mail'
+                    : demoProj.id === 'stock-market-vision-agent'
+                    ? 'TrendingUp'
                     : 'Stethoscope',
                   { size: 15 }
                 )}
@@ -403,6 +411,8 @@ export const Projects: React.FC = () => {
                     ? 'WhatsApp Sales (20 SMS)'
                     : demoProj.id === 'application-confirmation-email'
                     ? 'Open Live Scope Form'
+                    : demoProj.id === 'stock-market-vision-agent'
+                    ? 'Stock Analyzer'
                     : 'Doctor AI (5 SMS)'}
                 </span>
               </button>
@@ -679,7 +689,11 @@ export const Projects: React.FC = () => {
                     className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 font-bold text-sm text-white shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
                   >
                     {getIcon(
-                      activeModalProject.id === 'application-confirmation-email' ? 'Mail' : 'Bot',
+                      activeModalProject.id === 'application-confirmation-email'
+                        ? 'Mail'
+                        : activeModalProject.id === 'stock-market-vision-agent'
+                        ? 'TrendingUp'
+                        : 'Bot',
                       { size: 16 }
                     )}
                     <span>
@@ -689,6 +703,8 @@ export const Projects: React.FC = () => {
                         ? 'Launch Live WhatsApp Demo (20 Free SMS)'
                         : activeModalProject.id === 'application-confirmation-email'
                         ? 'Open Live Scope Form'
+                        : activeModalProject.id === 'stock-market-vision-agent'
+                        ? 'Launch Live Stock Analyzer'
                         : 'Launch Live AI Demo (5 Free SMS)'}
                     </span>
                   </button>
@@ -728,6 +744,9 @@ export const Projects: React.FC = () => {
 
       {/* Embedded Scope Form Modal */}
       <ScopeFormModal isOpen={scopeFormOpen} onClose={() => setScopeFormOpen(false)} />
+
+      {/* Live Stock Market Analyzer Modal */}
+      <StockAnalyzerModal isOpen={stockModalOpen} onClose={() => setStockModalOpen(false)} />
     </section>
   );
 };
