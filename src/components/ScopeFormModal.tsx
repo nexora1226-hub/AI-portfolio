@@ -16,7 +16,7 @@ const TIMELINE_OPTIONS = [
 ] as const;
 
 const N8N_SCOPE_FALLBACK_URL =
-  'https://guss006.app.n8n.cloud/webhook/ai-automation-scope-inquiry';
+  'https://guss009.app.n8n.cloud/webhook/ai-automation-scope-inquiry';
 
 export const ScopeFormModal: React.FC<ScopeFormModalProps> = ({ isOpen, onClose }) => {
   const [fullName, setFullName] = useState('');
