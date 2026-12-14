@@ -75,7 +75,7 @@ export const personalInfo: PersonalInfo = {
     coordinates: { lat: 23.9571, lng: 91.1116 },
     timezone: "GMT+6 (BST)"
   },
-  email: "pksfreelance@gmail.com",
+  email: "nexora1226@gmail.com",
   phone: "+8801777349749",
   whatsapp: "+8801777349749",
   photo: "/photo.jpg", // Provisioned with photo.jpg in /public. Replace anytime!

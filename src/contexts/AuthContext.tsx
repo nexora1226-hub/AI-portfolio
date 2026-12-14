@@ -43,7 +43,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const ADMIN_EMAIL = 'pksfreelance@gmail.com';
+const ADMIN_EMAIL = 'nexora1226@gmail.com';
 const DEFAULT_PROJECT_ID = 'doctor-ai-chatbot';
 
 function getDefaultMaxMessages(projectId: string): number {

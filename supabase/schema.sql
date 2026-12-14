@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- SUPABASE DATABASE SCHEMA FOR PANKAJ PORTFOLIO (AUTH, DEMO TRIALS & ADMIN)
 -- ==============================================================================
--- Run this script in your Supabase SQL Editor (Project: pksfreelance@gmail.com)
+-- Run this script in your Supabase SQL Editor (Project: nexora1226@gmail.com)
 -- Includes:
 --   1. public.contact_inquiries (Contact form submissions)
 --   2. public.profiles          (User accounts & Admin role assignment)
@@ -178,7 +178,7 @@ DECLARE
     derived_name TEXT;
     derived_avatar TEXT;
 BEGIN
-    IF LOWER(COALESCE(NEW.email, '')) = 'pksfreelance@gmail.com' THEN
+    IF LOWER(COALESCE(NEW.email, '')) = 'nexora1226@gmail.com' THEN
         assigned_role := 'admin';
     END IF;
 

@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 declare const process: { env: Record<string, string | undefined> };
 
 function getAdminEmails(): string[] {
-  const raw = process.env.ADMIN_EMAILS || 'pksfreelance@gmail.com';
+  const raw = process.env.ADMIN_EMAILS || 'nexora1226@gmail.com';
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
