@@ -11,6 +11,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { trackTelemetry } from '../lib/telemetry';
 import { ScopeFormModal } from './ScopeFormModal';
 import { StockAnalyzerModal } from './StockAnalyzerModal';
+import { CidIncidentModal } from './CidIncidentModal';
 
 const DEFAULT_VISIBLE_PROJECTS = 9;
 
@@ -181,6 +182,8 @@ const ProjectCard: React.FC<{
                   ? 'Open Live Scope Form'
                   : project.id === 'stock-market-vision-agent'
                   ? 'Launch Stock Analyzer'
+                  : project.id === 'cid-incident-reporting'
+                  ? 'Open CID Incident Form'
                   : 'Test Live Chatbot (5 Free SMS)'}
               </span>
               {getIcon('ArrowRight', { size: 14 })}
@@ -240,6 +243,7 @@ export const Projects: React.FC = () => {
   const [activeModalProject, setActiveModalProject] = useState<ProjectItem | null>(null);
   const [scopeFormOpen, setScopeFormOpen] = useState<boolean>(false);
   const [stockModalOpen, setStockModalOpen] = useState<boolean>(false);
+  const [cidModalOpen, setCidModalOpen] = useState<boolean>(false);
   const { user, openAuthModal, openDemoModal } = useAuth();
 
   const handleOpenDemo = (project: ProjectItem) => {
@@ -247,6 +251,8 @@ export const Projects: React.FC = () => {
       setScopeFormOpen(true);
     } else if (project.id === 'stock-market-vision-agent') {
       setStockModalOpen(true);
+    } else if (project.id === 'cid-incident-reporting') {
+      setCidModalOpen(true);
     } else {
       openDemoModal(project);
     }
@@ -401,6 +407,8 @@ export const Projects: React.FC = () => {
                     ? 'Mail'
                     : demoProj.id === 'stock-market-vision-agent'
                     ? 'TrendingUp'
+                    : demoProj.id === 'cid-incident-reporting'
+                    ? 'ShieldAlert'
                     : 'Stethoscope',
                   { size: 15 }
                 )}
@@ -413,6 +421,8 @@ export const Projects: React.FC = () => {
                     ? 'Open Live Scope Form'
                     : demoProj.id === 'stock-market-vision-agent'
                     ? 'Stock Analyzer'
+                    : demoProj.id === 'cid-incident-reporting'
+                    ? 'CID Dispatch Form'
                     : 'Doctor AI (5 SMS)'}
                 </span>
               </button>
@@ -693,6 +703,8 @@ export const Projects: React.FC = () => {
                         ? 'Mail'
                         : activeModalProject.id === 'stock-market-vision-agent'
                         ? 'TrendingUp'
+                        : activeModalProject.id === 'cid-incident-reporting'
+                        ? 'ShieldAlert'
                         : 'Bot',
                       { size: 16 }
                     )}
@@ -705,6 +717,8 @@ export const Projects: React.FC = () => {
                         ? 'Open Live Scope Form'
                         : activeModalProject.id === 'stock-market-vision-agent'
                         ? 'Launch Live Stock Analyzer'
+                        : activeModalProject.id === 'cid-incident-reporting'
+                        ? 'Open Live CID Incident Form'
                         : 'Launch Live AI Demo (5 Free SMS)'}
                     </span>
                   </button>
@@ -747,6 +761,9 @@ export const Projects: React.FC = () => {
 
       {/* Live Stock Market Analyzer Modal */}
       <StockAnalyzerModal isOpen={stockModalOpen} onClose={() => setStockModalOpen(false)} />
+
+      {/* Live CID Incident Reporting Modal */}
+      <CidIncidentModal isOpen={cidModalOpen} onClose={() => setCidModalOpen(false)} />
     </section>
   );
 };

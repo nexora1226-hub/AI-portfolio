@@ -143,7 +143,9 @@ export const projects: ProjectItem[] = [
     shortDescription: "11-node n8n workflow (1ysSLooyOASl69rq) capturing 6 verified Bengali incident fields, validating input, classifying urgency & geolocation via OpenRouter AI with fallback, logging to cid_incidents Data Table, and dispatching Gmail & Telegram alerts.",
     fullDescription: "Built for rapid response operations (AI Portfolio - CID Incident Reporting & Dispatch, 1ysSLooyOASl69rq). Field officers submit 6 required fields (phone, fullName, email, incidentLocation, incidentTimestamp, incidentDescription) through the Bengali Form Trigger ('তদন্তকারী অভিযোগ দাখিল ফর্ম'). After field validation, Urgency & Geo Classifier (OpenRouter Chat Model + Structured Output Parser, backed by Fallback Triage Classification) assigns priority_flag, urgency_level, geo_category, and triage_summary, logs the record to the cid_incidents n8n Data Table, and dispatches alerts via Telegram Incident Alert and Gmail OAuth2 (Email Notification) with Record Dispatch Error handling.",
     image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
+    featured: true,
+    demoAvailable: true,
+    demoBadge: "Live Demo • CID Dispatch",
     metrics: [
       { label: "Fields Processed", value: "6 Verified Fields" },
       { label: "AI Triage", value: "OpenRouter + Fallback" },
