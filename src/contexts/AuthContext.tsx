@@ -44,7 +44,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const ADMIN_EMAIL = 'nexora1226@gmail.com';
-const AUTH_REDIRECT_URL = 'https://ai.nexora.workers.dev/nexora1226';
+const AUTH_REDIRECT_URL = 'https://ai.nexora1226.workers.dev';
 const DEFAULT_PROJECT_ID = 'doctor-ai-chatbot';
 
 function getDefaultMaxMessages(projectId: string): number {
