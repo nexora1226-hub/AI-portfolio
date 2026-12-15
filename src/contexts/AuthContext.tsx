@@ -44,6 +44,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const ADMIN_EMAIL = 'nexora1226@gmail.com';
+const AUTH_REDIRECT_URL = 'https://ai.nexora.workers.dev/nexora1226';
 const DEFAULT_PROJECT_ID = 'doctor-ai-chatbot';
 
 function getDefaultMaxMessages(projectId: string): number {
@@ -190,7 +191,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin,
+        redirectTo: AUTH_REDIRECT_URL,
       },
     });
     if (error) return { error: error.message };
@@ -227,7 +228,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         data: {
           full_name: fullName.trim(),
         },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: AUTH_REDIRECT_URL,
       },
     });
     if (error) return { error: error.message };
