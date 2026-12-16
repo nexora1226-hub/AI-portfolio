@@ -103,8 +103,21 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Bar: Copyright & Socials */}
         <div className="pt-6 border-t border-emerald-950/10 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#0F2419]/60 dark:text-slate-500">
-          <div>
-            &copy; {new Date().getFullYear()} {personalInfo.name}. All rights reserved.
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span>&copy; {new Date().getFullYear()} {personalInfo.name}. All rights reserved.</span>
+            <span className="hidden sm:inline text-[#0F2419]/25 dark:text-slate-700">|</span>
+            <a
+              href="/privacy.html"
+              className="hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors underline-offset-4 hover:underline"
+            >
+              Privacy Policy
+            </a>
+            <a
+              href="/service.html"
+              className="hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors underline-offset-4 hover:underline"
+            >
+              Terms of Service
+            </a>
           </div>
 
           <div className="flex items-center gap-4">
