@@ -77,7 +77,7 @@ export const Hero: React.FC<HeroProps> = ({ ready = true }) => {
               transition={{ duration: 0.8, ease: [0.215, 0.61, 0.355, 1] }}
               className="font-display font-extrabold tracking-tight leading-[0.95] text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-[#0F2419] dark:text-white"
             >
-              Pankaj Kumar
+              PK
               <span className="block text-gradient">Sutradhar</span>
             </motion.h1>
           </div>

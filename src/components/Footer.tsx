@@ -30,7 +30,7 @@ export const Footer: React.FC = () => {
           {/* Logo & Tagline */}
           <div className="md:col-span-5 flex flex-col items-start">
             <a href="#" className="font-display font-extrabold text-2xl text-[#0F2419] dark:text-white tracking-tight mb-2">
-              Pankaj<span className="text-emerald-600 dark:text-emerald-400">.ai</span>
+              PK<span className="text-emerald-600 dark:text-emerald-400">.ai</span>
             </a>
             <p className="text-xs font-mono text-emerald-700 dark:text-emerald-400 mb-4">
               AI Automation Expert &amp; Full-Stack Web Developer
@@ -97,7 +97,7 @@ export const Footer: React.FC = () => {
         {/* Oversized Brand Typography */}
         <div className="py-12 select-none overflow-hidden text-center">
           <h2 className="font-display font-black text-[10vw] leading-none tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-[#0F2419]/10 via-[#0F2419]/5 to-transparent dark:from-white/15 dark:via-white/5 dark:to-transparent uppercase">
-            PANKAJ SUTRADHAR
+            PK SUTRADHAR
           </h2>
         </div>
 

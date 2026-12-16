@@ -1,7 +1,7 @@
 {
   "name": "portfolio-website-creation-by-antigravity",
   "version": "1.0.0",
-  "description": "Premium Award-Winning Personal Portfolio for Pankaj Kumar Sutradhar",
+  "description": "Premium Award-Winning Personal Portfolio for PK Sutradhar",
   "type": "module",
   "scripts": {
     "dev": "vite",

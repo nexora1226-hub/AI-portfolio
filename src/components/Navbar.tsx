@@ -96,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
               </div>
             </div>
             <span className="hidden sm:inline font-bold tracking-tight text-[#0F2419] dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
-              Pankaj<span className="text-emerald-600 dark:text-emerald-400">.</span>ai
+              PK<span className="text-emerald-600 dark:text-emerald-400">.</span>ai
             </span>
           </a>
 

@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * PORTFOLIO DATA CONFIGURATION — PANKAJ KUMAR SUTRADHAR
+ * PORTFOLIO DATA CONFIGURATION — PK SUTRADHAR
  * ==============================================================================
  * 
  * NOTE TO USER:
@@ -41,8 +41,8 @@ import type {
  * 1. PERSONAL INFORMATION
  * ============================================================================== */
 export const personalInfo: PersonalInfo = {
-  name: "Pankaj Kumar Sutradhar",
-  firstName: "Pankaj",
+  name: "PK Sutradhar",
+  firstName: "PK",
   lastName: "Sutradhar",
   profession: "AI Automation Expert / Web Developer",
   heroTagline: "I turn boring work into smart automation",
@@ -99,7 +99,7 @@ export const personalInfo: PersonalInfo = {
       name: "Facebook",
       url: "https://www.facebook.com/profile.php?id=61595001484079",
       icon: "Facebook",
-      username: "Pankaj Kumar Sutradhar"
+      username: "PK Sutradhar"
     },
     {
       name: "YouTube",
@@ -379,7 +379,7 @@ export const education: EducationItem[] = [
  * ============================================================================== */
 export const testimonials: TestimonialItem[] = [
   {
-    quote: "Pankaj revolutionized our customer communication. Our WhatsApp and Facebook Messenger sales are now 100% automated with Gemini AI and Google Sheets inventory. We never miss an order even at 2 AM, and our sales conversion jumped by 35% in just 6 weeks!",
+    quote: "PK revolutionized our customer communication. Our WhatsApp and Facebook Messenger sales are now 100% automated with Gemini AI and Google Sheets inventory. We never miss an order even at 2 AM, and our sales conversion jumped by 35% in just 6 weeks!",
     clientName: "Tanvir Ahmed",
     clientRole: "Founder & Managing Director",
     company: "Farhan Store E-commerce",
@@ -389,7 +389,7 @@ export const testimonials: TestimonialItem[] = [
     projectWorkedOn: "WhatsApp & Messenger AI E-Commerce Automation"
   },
   {
-    quote: "Working with Pankaj felt like having an entire elite engineering team on call. He built an autonomous executive voice agent that transcribes our management voice notes and dispatches tasks to staff emails flawlessly. His n8n workflow architecture is pure genius.",
+    quote: "Working with PK felt like having an entire elite engineering team on call. He built an autonomous executive voice agent that transcribes our management voice notes and dispatches tasks to staff emails flawlessly. His n8n workflow architecture is pure genius.",
     clientName: "Rafiqul Islam",
     clientRole: "Chief Operations Officer",
     company: "GrowthPulse Digital Agency",
@@ -399,7 +399,7 @@ export const testimonials: TestimonialItem[] = [
     projectWorkedOn: "Executive Voice Dispatch & Multi-Platform Leads"
   },
   {
-    quote: "The Bengali healthcare triage chatbot Pankaj developed for us is astounding. It understands colloquial Bangla symptoms accurately, reassures patients with safe guidance, and organizes triage records seamlessly. Truly a world-class AI developer with genuine passion.",
+    quote: "The Bengali healthcare triage chatbot PK developed for us is astounding. It understands colloquial Bangla symptoms accurately, reassures patients with safe guidance, and organizes triage records seamlessly. Truly a world-class AI developer with genuine passion.",
     clientName: "Dr. Sabrina Khan",
     clientRole: "Director & Healthcare Consultant",
     company: "CareFirst Health BD",

@@ -664,7 +664,7 @@ export const DoctorChatbotDemo: React.FC = () => {
                     className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold flex items-center gap-2"
                   >
                     {getIcon('MessageSquare', { size: 14 })}
-                    <span>WhatsApp Pankaj</span>
+                    <span>WhatsApp PK</span>
                   </a>
                   <a
                     href="#contact"
@@ -717,7 +717,7 @@ export const DoctorChatbotDemo: React.FC = () => {
                   !user
                     ? 'Please sign in first to test the chatbot...'
                     : isLimitReached
-                    ? `${maxMessages}/${maxMessages} demo messages used — Contact Pankaj to unlock unlimited!`
+                    ? `${maxMessages}/${maxMessages} demo messages used — Contact PK to unlock unlimited!`
                     : config.inputPlaceholder
                 }
                 className="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-slate-950/80 border border-emerald-900/15 dark:border-white/10 text-[#0F2419] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:border-emerald-600 dark:focus:border-emerald-400 disabled:opacity-50"
