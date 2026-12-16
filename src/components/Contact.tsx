@@ -219,27 +219,6 @@ export const Contact: React.FC = () => {
               <span>&lt; 2hr Response</span>
             </div>
           </div>
-
-          {/* Social Profiles */}
-          <div>
-            <span className="text-xs font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-3">
-              OFFICIAL SOCIAL PROFILES
-            </span>
-            <div className="flex flex-wrap gap-3">
-              {personalInfo.socialLinks.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl glass-panel text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white hover:border-emerald-500/40 transition-colors text-xs font-mono"
-                >
-                  {getIcon(social.icon, { size: 16 })}
-                  <span>{social.name}</span>
-                </a>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* Right Column: Glass Contact Form with Confetti */}

@@ -119,21 +119,6 @@ export const Footer: React.FC = () => {
               Terms of Service
             </a>
           </div>
-
-          <div className="flex items-center gap-4">
-            {personalInfo.socialLinks.map((s) => (
-              <a
-                key={s.name}
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
-                aria-label={s.name}
-              >
-                {getIcon(s.icon, { size: 16 })}
-              </a>
-            ))}
-          </div>
         </div>
       </div>
     </footer>

@@ -82,32 +82,7 @@ export const personalInfo: PersonalInfo = {
   resumeUrl: "#contact",
   availableForHire: true,
   statusText: "Available for new AI automation & web development projects",
-  socialLinks: [
-    {
-      name: "LinkedIn",
-      url: "https://www.linkedin.com/in/pks-bd/",
-      icon: "Linkedin",
-      username: "pks-bd"
-    },
-    {
-      name: "GitHub",
-      url: "https://github.com/pksfreelance-ops",
-      icon: "Github",
-      username: "pksfreelance-ops"
-    },
-    {
-      name: "Facebook",
-      url: "https://www.facebook.com/profile.php?id=61595001484079",
-      icon: "Facebook",
-      username: "PK Sutradhar"
-    },
-    {
-      name: "YouTube",
-      url: "https://www.youtube.com/@RhymeShine-h9k",
-      icon: "Youtube",
-      username: "@RhymeShine-h9k"
-    }
-  ]
+  socialLinks: []
 };
 
 /* ==============================================================================

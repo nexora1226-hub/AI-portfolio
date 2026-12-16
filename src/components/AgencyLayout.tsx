@@ -185,22 +185,6 @@ export const AgencyLayout: React.FC = () => {
             {personalInfo.name}
           </h2>
 
-          {/* Social Pills */}
-          <div className="flex items-center gap-2 mt-3">
-            {personalInfo.socialLinks.slice(0, 4).map((s) => (
-              <a
-                key={s.name}
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={s.name}
-                className="w-7 h-7 rounded-full bg-white/[0.04] hover:bg-cyan-400/15 border border-white/[0.08] hover:border-cyan-400/40 text-slate-300 hover:text-cyan-300 flex items-center justify-center transition-colors"
-              >
-                {getIcon(s.icon, { size: 13 })}
-              </a>
-            ))}
-          </div>
-
           {/* Primary CTAs */}
           <div className="grid grid-cols-2 gap-2 w-full mt-4">
             <button

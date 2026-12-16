@@ -27,29 +27,6 @@ export const Hero: React.FC<HeroProps> = ({ ready = true }) => {
       id="hero"
       className="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4 sm:px-6 lg:px-12 overflow-hidden"
     >
-      {/* Side Social Icons Rail (Fixed on desktop left) */}
-      <div className="hidden xl:flex fixed left-8 bottom-12 z-40 flex-col items-center gap-5">
-        <div className="flex flex-col gap-4">
-          {personalInfo.socialLinks.map((social) => (
-            <motion.a
-              key={social.name}
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={social.name}
-              whileHover={{ scale: 1.25, x: 4 }}
-              className="p-2.5 rounded-full glass-panel text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:border-emerald-500/40 transition-colors shadow-lg"
-            >
-              {getIcon(social.icon, { size: 18 })}
-            </motion.a>
-          ))}
-        </div>
-        <div className="w-[1px] h-20 bg-gradient-to-b from-emerald-600/60 dark:from-emerald-500/60 to-transparent" />
-        <span className="[writing-mode:vertical-rl] font-mono text-[10px] tracking-widest text-slate-500 dark:text-slate-400 uppercase select-none">
-          CONNECT
-        </span>
-      </div>
-
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Column: Headlines & Actions */}
         <div className="lg:col-span-7 flex flex-col items-start text-left z-10">
