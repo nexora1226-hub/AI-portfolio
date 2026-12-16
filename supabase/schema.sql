@@ -361,3 +361,22 @@ CREATE POLICY "Only admins can read site_telemetry"
 
 GRANT INSERT ON public.site_telemetry TO anon, authenticated;
 GRANT SELECT ON public.site_telemetry TO authenticated;
+
+-- ------------------------------------------------------------------------------
+-- 8. PUBLIC SCHEMA & SERVICE_ROLE GRANTS + DEFAULT PRIVILEGES
+-- ------------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO service_role, authenticated;
+
+-- Re-assert strict service_role-only execution on server-only quota/trigger functions
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.consume_demo_credit(UUID, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.consume_demo_credit(UUID, TEXT) TO service_role;
+REVOKE ALL ON FUNCTION public.refund_demo_credit(UUID, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.refund_demo_credit(UUID, TEXT) TO service_role;
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO service_role, authenticated;
