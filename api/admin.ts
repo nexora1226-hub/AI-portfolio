@@ -317,12 +317,22 @@ export async function GET(request: Request) {
       );
     }
 
+    const url = new URL(request.url);
+    if (url.searchParams.get('public') === 'layout') {
+      const { data: setting } = await supabaseAdmin
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'portfolio_layout')
+        .maybeSingle();
+      const layout = setting?.value === 'agency' ? 'agency' : 'present';
+      return Response.json({ layout });
+    }
+
     const auth = await requireAdmin(request, supabaseAdmin);
     if ('error' in auth) {
       return Response.json({ error: auth.error }, { status: auth.status });
     }
 
-    const url = new URL(request.url);
     const range: '24h' | '7d' = url.searchParams.get('range') === '7d' ? '7d' : '24h';
     const hours = range === '7d' ? 168 : 24;
     const sinceIso = new Date(Date.now() - hours * 3600_000).toISOString();
@@ -335,6 +345,7 @@ export async function GET(request: Request) {
       { data: recentChats },
       telemetryResult,
       n8nHealth,
+      layoutSettingResult,
     ] = await Promise.all([
       supabaseAdmin
         .from('profiles')
@@ -361,6 +372,11 @@ export async function GET(request: Request) {
         .order('created_at', { ascending: true })
         .limit(5000),
       measureN8nHealth(),
+      supabaseAdmin
+        .from('site_settings')
+        .select('value')
+        .eq('key', 'portfolio_layout')
+        .maybeSingle(),
     ]);
     const dbPingMs = Math.max(1, Date.now() - dbStart);
 
@@ -388,6 +404,7 @@ export async function GET(request: Request) {
       inquiries: inquiries || [],
       recentChats: recentChats || [],
       analytics,
+      layout: layoutSettingResult?.data?.value === 'agency' ? 'agency' : 'present',
     });
   } catch (err) {
     console.error('GET /api/admin error:', err);
@@ -418,7 +435,26 @@ export async function POST(request: Request) {
       isBlocked?: boolean;
       inquiryId?: string;
       status?: string;
+      layout?: string;
     };
+
+    if (body.action === 'set_layout') {
+      const nextLayout = body.layout === 'agency' ? 'agency' : body.layout === 'present' ? 'present' : null;
+      if (!nextLayout) {
+        return Response.json({ error: 'Invalid layout. Must be "present" or "agency".' }, { status: 400 });
+      }
+      const { error } = await supabaseAdmin.from('site_settings').upsert(
+        {
+          key: 'portfolio_layout',
+          value: nextLayout,
+          updated_at: new Date().toISOString(),
+          updated_by: auth.adminUser.id,
+        },
+        { onConflict: 'key' }
+      );
+      if (error) throw error;
+      return Response.json({ success: true, layout: nextLayout });
+    }
 
     if (body.action === 'reset_quota' && body.targetUserId) {
       const projectId = (body.projectId || 'doctor-ai-chatbot').trim();

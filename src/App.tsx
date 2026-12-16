@@ -20,11 +20,18 @@ import { AuthProvider } from './contexts/AuthContext';
 import { AuthModal } from './components/AuthModal';
 import { DoctorChatbotDemo } from './components/DoctorChatbotDemo';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
+import { AgencyLayout } from './components/AgencyLayout';
 import { useLenis } from './hooks/useLenis';
 import { trackTelemetry } from './lib/telemetry';
 
 export const App: React.FC = () => {
   const [preloaderComplete, setPreloaderComplete] = useState(false);
+  const [portfolioLayout, setPortfolioLayout] = useState<'present' | 'agency'>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('portfolio-layout') === 'agency' ? 'agency' : 'present';
+    }
+    return 'present';
+  });
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('portfolio-theme');
@@ -44,6 +51,37 @@ export const App: React.FC = () => {
       eventType: 'page_view',
       target: typeof window !== 'undefined' ? window.location.pathname || '/' : '/',
     });
+  }, []);
+
+  // Sync active portfolio layout from Supabase site_settings & admin toggle events
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin?public=layout')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (data.layout === 'agency' || data.layout === 'present') {
+          setPortfolioLayout(data.layout);
+          try {
+            localStorage.setItem('portfolio-layout', data.layout);
+          } catch {
+            // Ignore storage errors
+          }
+        }
+      })
+      .catch(() => {});
+
+    const handleLayoutChange = (e: Event) => {
+      const next = (e as CustomEvent).detail;
+      if (next === 'agency' || next === 'present') {
+        setPortfolioLayout(next);
+      }
+    };
+    window.addEventListener('portfolio-layout-change', handleLayoutChange);
+    return () => {
+      active = false;
+      window.removeEventListener('portfolio-layout-change', handleLayoutChange);
+    };
   }, []);
 
   // Apply dark/light class to root and persist in localStorage
@@ -69,7 +107,15 @@ export const App: React.FC = () => {
 
   return (
     <AuthProvider>
-      <div className="relative min-h-screen bg-[#F7F9F4] text-[#0F2419] dark:bg-[#050510] dark:text-slate-100 transition-colors duration-300">
+      {portfolioLayout === 'agency' ? (
+        <>
+          <AgencyLayout />
+          <AuthModal />
+          <DoctorChatbotDemo />
+          <AdminDashboardModal />
+        </>
+      ) : (
+        <div className="relative min-h-screen bg-[#F7F9F4] text-[#0F2419] dark:bg-[#050510] dark:text-slate-100 transition-colors duration-300">
         {/* 1. Cinematic Preloader */}
         <Preloader onComplete={() => setPreloaderComplete(true)} />
 
@@ -124,11 +170,12 @@ export const App: React.FC = () => {
         {/* Section 12: Footer */}
         <Footer />
 
-        {/* Interactive Auth, Live AI Demo & Admin Portals */}
-        <AuthModal />
-        <DoctorChatbotDemo />
-        <AdminDashboardModal />
-      </div>
+          {/* Interactive Auth, Live AI Demo & Admin Portals */}
+          <AuthModal />
+          <DoctorChatbotDemo />
+          <AdminDashboardModal />
+        </div>
+      )}
     </AuthProvider>
   );
 };

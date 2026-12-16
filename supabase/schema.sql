@@ -380,3 +380,37 @@ GRANT EXECUTE ON FUNCTION public.refund_demo_credit(UUID, TEXT) TO service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO service_role, authenticated;
+
+-- ------------------------------------------------------------------------------
+-- 9. SITE SETTINGS (ADMIN-CONTROLLED PORTFOLIO LAYOUT / THEME)
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.site_settings (
+    key TEXT PRIMARY KEY,
+    value JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now()),
+    updated_by UUID REFERENCES auth.users(id) ON DELETE SET NULL
+);
+
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read site_settings" ON public.site_settings;
+CREATE POLICY "Allow public read site_settings"
+    ON public.site_settings
+    FOR SELECT
+    TO anon, authenticated
+    USING (true);
+
+DROP POLICY IF EXISTS "Only admins can write site_settings" ON public.site_settings;
+CREATE POLICY "Only admins can write site_settings"
+    ON public.site_settings
+    FOR ALL
+    TO authenticated
+    USING ((SELECT private.is_admin()))
+    WITH CHECK ((SELECT private.is_admin()));
+
+GRANT SELECT ON public.site_settings TO anon, authenticated;
+GRANT ALL ON public.site_settings TO service_role;
+
+INSERT INTO public.site_settings (key, value)
+VALUES ('portfolio_layout', '"present"'::jsonb)
+ON CONFLICT (key) DO NOTHING;

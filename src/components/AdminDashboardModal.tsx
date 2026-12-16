@@ -33,6 +33,14 @@ export const AdminDashboardModal: React.FC = () => {
   const { isAdmin, isAdminModalOpen, closeAdminModal, session, refreshAccount } = useAuth();
   const [activeTab, setActiveTab] = useState<'analytics' | 'users' | 'inquiries'>('analytics');
   const [range, setRange] = useState<'24h' | '7d'>('24h');
+  const [portfolioLayout, setPortfolioLayout] = useState<'present' | 'agency'>(() => {
+    try {
+      return localStorage.getItem('portfolio-layout') === 'agency' ? 'agency' : 'present';
+    } catch {
+      return 'present';
+    }
+  });
+  const [layoutSaving, setLayoutSaving] = useState(false);
   const [analytics, setAnalytics] = useState<AdminAnalyticsData | null>(null);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [inquiries, setInquiries] = useState<AdminInquiryRow[]>([]);
@@ -57,6 +65,9 @@ export const AdminDashboardModal: React.FC = () => {
       setUsers(data.users || []);
       setInquiries(data.inquiries || []);
       setAnalytics(data.analytics || null);
+      if (data.layout === 'agency' || data.layout === 'present') {
+        setPortfolioLayout(data.layout);
+      }
     } catch (err: any) {
       console.error('Admin fetch error:', err);
       setErrorMsg(err.message || 'Unable to load admin records.');
@@ -79,6 +90,38 @@ export const AdminDashboardModal: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isAdminModalOpen, closeAdminModal]);
+
+  const handleSwitchLayout = async (nextLayout: 'present' | 'agency') => {
+    if (!session?.access_token || nextLayout === portfolioLayout || layoutSaving) return;
+    setLayoutSaving(true);
+    setErrorMsg('');
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          action: 'set_layout',
+          layout: nextLayout,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Failed to update website theme.');
+      setPortfolioLayout(nextLayout);
+      try {
+        localStorage.setItem('portfolio-layout', nextLayout);
+      } catch {
+        // Ignore storage errors
+      }
+      window.dispatchEvent(new CustomEvent('portfolio-layout-change', { detail: nextLayout }));
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to update website theme.');
+    } finally {
+      setLayoutSaving(false);
+    }
+  };
 
   if (!isAdmin || !isAdminModalOpen) return null;
 
@@ -255,6 +298,37 @@ export const AdminDashboardModal: React.FC = () => {
               >
                 {getIcon('Mail', { size: 14 })}
                 <span>Contact Inquiries ({inquiries.length})</span>
+              </button>
+            </div>
+
+            {/* Admin Website Theme Toggle */}
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#F4F7F0] dark:bg-white/5 border border-emerald-900/10 dark:border-white/10">
+              <span className="px-2 text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400">
+                Site Theme:
+              </span>
+              <button
+                type="button"
+                disabled={layoutSaving}
+                onClick={() => handleSwitchLayout('present')}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                  portfolioLayout === 'present'
+                    ? 'bg-emerald-600 text-white shadow'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-[#0F2419] dark:hover:text-white'
+                }`}
+              >
+                Present Theme
+              </button>
+              <button
+                type="button"
+                disabled={layoutSaving}
+                onClick={() => handleSwitchLayout('agency')}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer disabled:opacity-50 ${
+                  portfolioLayout === 'agency'
+                    ? 'bg-cyan-500 text-slate-950 shadow'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-[#0F2419] dark:hover:text-white'
+                }`}
+              >
+                Sample Agency
               </button>
             </div>
           </div>
