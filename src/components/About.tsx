@@ -104,7 +104,7 @@ export const About: React.FC = () => {
           className="flex items-center gap-2 text-xs font-mono tracking-widest text-emerald-700 dark:text-emerald-400 uppercase mb-3"
         >
           <span className="w-6 h-[1px] bg-emerald-600 dark:bg-emerald-500" />
-          <span>01 — ABOUT ME</span>
+          <span>02 — ABOUT ME</span>
         </motion.div>
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -244,7 +244,7 @@ export const About: React.FC = () => {
             {getIcon('Award', { size: 18, className: 'text-emerald-700 dark:text-emerald-400' })}
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {stats.map((stat, idx) => (
               <div key={idx} className="flex flex-col">
                 <Counter value={stat.value} suffix={stat.suffix} />

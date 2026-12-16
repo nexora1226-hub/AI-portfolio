@@ -10,9 +10,7 @@ import { About } from './components/About';
 import { Skills } from './components/Skills';
 import { Services } from './components/Services';
 import { Projects } from './components/Projects';
-import { Experience } from './components/Experience';
 import { Process } from './components/Process';
-import { Testimonials } from './components/Testimonials';
 import { CtaBanner } from './components/CtaBanner';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -139,31 +137,25 @@ export const App: React.FC = () => {
           {/* Section 2: Infinite Marquee */}
           <Marquee />
 
-          {/* Section 3: About Bento Grid */}
-          <About />
-
-          {/* Section 4: Skills & Tech Marquee */}
-          <Skills />
-
-          {/* Section 5: Services & Offerings */}
-          <Services />
-
-          {/* Section 6: Projects & Workflow Architecture */}
+          {/* Section 1: Projects & Workflow Architecture */}
           <Projects />
 
-          {/* Section 7: Experience & Education Timeline */}
-          <Experience />
+          {/* Section 2: About Bento Grid */}
+          <About />
 
-          {/* Section 8: Process (How I Work) */}
+          {/* Section 3: Skills & Tech Marquee */}
+          <Skills />
+
+          {/* Section 4: Services & Offerings */}
+          <Services />
+
+          {/* Section 5: Process (How I Work) */}
           <Process />
 
-          {/* Section 9: Testimonials */}
-          <Testimonials />
-
-          {/* Section 10: CTA Banner */}
+          {/* Section 6: CTA Banner */}
           <CtaBanner />
 
-          {/* Section 11: Contact Form & Channels */}
+          {/* Section 7: Contact Form & Channels */}
           <Contact />
         </main>
 

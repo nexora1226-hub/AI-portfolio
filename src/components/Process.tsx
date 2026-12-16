@@ -15,7 +15,7 @@ export const Process: React.FC = () => {
           className="flex items-center gap-2 text-xs font-mono tracking-widest text-emerald-700 dark:text-emerald-400 uppercase mb-3"
         >
           <span className="w-6 h-[1px] bg-emerald-600 dark:bg-emerald-500" />
-          <span>06 — EXECUTION ROADMAP</span>
+          <span>05 — EXECUTION ROADMAP</span>
         </motion.div>
         <motion.h2
           initial={{ opacity: 0, y: 20 }}

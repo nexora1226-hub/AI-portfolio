@@ -54,18 +54,14 @@ export const personalInfo: PersonalInfo = {
   ],
   shortBio: "I am altruistic to learn about automating tasks to ease human lives and build a better future. Nowadays the world is advancing rapidly into an AI-enhanced era powered by intelligent models. I can automate your workflows to bring effortless efficiency with this massive technological advancement.",
   aboutStory: {
-    lead: "Pioneering intelligent automation and next-gen web systems from Brahmanbaria, Bangladesh.",
-    paragraph1: "I specialize in engineering autonomous AI workflows and end-to-end web applications that eliminate repetitive manual effort. By bridging enterprise LLMs (Gemini, OpenAI, Claude) with tools like n8n, Meta Graph API, and WhatsApp Business, I build 24/7 autonomous engines that handle sales, customer queries, and multi-channel operations.",
-    paragraph2: "My passion lies in making technology feel invisible yet profoundly impactful. Whether it's crafting a responsive React SaaS interface or wiring a resilient multi-step LangChain agent with fallback models, I deliver high-precision, production-grade solutions tailored to real business growth.",
+    lead: "Building practical AI workflows and web systems from Brahmanbaria, Bangladesh.",
+    paragraph1: "I engineer autonomous AI workflows and full-stack web apps that replace repetitive manual work using LLMs, n8n, and WhatsApp/Meta integrations.",
+    paragraph2: "Focused on clean, reliable automation tailored to real business needs.",
     highlightWords: [
       "autonomous AI workflows",
-      "eliminate repetitive manual effort",
-      "enterprise LLMs",
+      "full-stack web apps",
       "n8n",
-      "Meta Graph API",
-      "WhatsApp Business",
-      "24/7 autonomous engines",
-      "production-grade solutions"
+      "reliable automation"
     ]
   },
   location: "Brahmanbaria, Bangladesh",
@@ -90,28 +86,22 @@ export const personalInfo: PersonalInfo = {
  * ============================================================================== */
 export const stats: StatItem[] = [
   {
-    value: 10,
+    value: 2,
     suffix: "+",
     label: "Years Experience",
-    description: "Deep technical expertise spanning software, computing & modern AI systems"
+    description: "Building AI automations & modern web apps"
   },
   {
-    value: 16,
+    value: 5,
     suffix: "+",
     label: "Projects Completed",
-    description: "Industry-grade n8n automations, starter workflows, AI agents & full-stack apps"
+    description: "Production n8n workflows, AI agents & web systems"
   },
   {
-    value: 20,
+    value: 10,
     suffix: "+",
     label: "Happy Clients",
-    description: "Businesses empowered with custom automated pipelines & bots"
-  },
-  {
-    value: 200,
-    suffix: "+",
-    label: "Students / Followers",
-    description: "Community members learning AI automation & technology"
+    description: "Businesses powered by custom automation"
   }
 ];
 
@@ -447,12 +437,10 @@ export const processSteps: ProcessStep[] = [
  * 9. NAVIGATION LINKS
  * ============================================================================== */
 export const navLinks = [
-  { name: "About", href: "#about", number: "01" },
-  { name: "Skills", href: "#skills", number: "02" },
-  { name: "Services", href: "#services", number: "03" },
-  { name: "Projects", href: "#projects", number: "04" },
-  { name: "Experience", href: "#experience", number: "05" },
-  { name: "Process", href: "#process", number: "06" },
-  { name: "Testimonials", href: "#testimonials", number: "07" },
-  { name: "Contact", href: "#contact", number: "08" }
+  { name: "Projects", href: "#projects", number: "01" },
+  { name: "About", href: "#about", number: "02" },
+  { name: "Skills", href: "#skills", number: "03" },
+  { name: "Services", href: "#services", number: "04" },
+  { name: "Process", href: "#process", number: "05" },
+  { name: "Contact", href: "#contact", number: "06" }
 ];
