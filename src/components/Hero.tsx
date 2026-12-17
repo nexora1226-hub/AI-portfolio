@@ -12,7 +12,6 @@ interface HeroProps {
 export const Hero: React.FC<HeroProps> = ({ ready = true }) => {
   const [roleIndex, setRoleIndex] = useState(0);
   const hireBtnRef = useMagnetic(0.35);
-  const cvBtnRef = useMagnetic(0.35);
 
   // Rotate roles every 3.5 seconds
   useEffect(() => {
@@ -114,16 +113,6 @@ export const Hero: React.FC<HeroProps> = ({ ready = true }) => {
                 <span>Start a Project</span>
                 {getIcon('ArrowRight', { size: 16, className: 'transition-transform group-hover:translate-x-1' })}
               </span>
-            </a>
-
-            {/* Secondary CV Button */}
-            <a
-              ref={cvBtnRef as any}
-              href="#contact"
-              className="px-7 py-3.5 rounded-full font-semibold text-sm text-[#0F2419] dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white glass-panel border border-emerald-500/20 dark:border-white/10 hover:border-emerald-600/50 dark:hover:border-emerald-400/50 transition-all duration-300 flex items-center gap-2 group"
-            >
-              <span>Download CV</span>
-              {getIcon('Download', { size: 16, className: 'transition-transform group-hover:-translate-y-0.5' })}
             </a>
           </motion.div>
 
