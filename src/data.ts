@@ -442,5 +442,6 @@ export const navLinks = [
   { name: "Skills", href: "#skills", number: "03" },
   { name: "Services", href: "#services", number: "04" },
   { name: "Process", href: "#process", number: "05" },
-  { name: "Contact", href: "#contact", number: "06" }
+  { name: "Feedback", href: "#feedback", number: "06" },
+  { name: "Contact", href: "#contact", number: "07" }
 ];

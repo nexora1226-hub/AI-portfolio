@@ -11,6 +11,7 @@ import { Skills } from './components/Skills';
 import { Services } from './components/Services';
 import { Projects } from './components/Projects';
 import { Process } from './components/Process';
+import { Feedback } from './components/Feedback';
 import { CtaBanner } from './components/CtaBanner';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
@@ -152,10 +153,13 @@ export const App: React.FC = () => {
           {/* Section 5: Process (How I Work) */}
           <Process />
 
-          {/* Section 6: CTA Banner */}
+          {/* Section 6: Public Visitor Feedback */}
+          <Feedback />
+
+          {/* Section 7: CTA Banner */}
           <CtaBanner />
 
-          {/* Section 7: Contact Form & Channels */}
+          {/* Section 8: Contact Form & Channels */}
           <Contact />
         </main>
 
