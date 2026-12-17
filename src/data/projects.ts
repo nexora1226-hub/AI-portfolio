@@ -281,7 +281,6 @@ export const projects: ProjectItem[] = [
     image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80",
     featured: true,
     demoAvailable: true,
-    n8nWorkflowId: "bPO5gx8w3XQCT2VY",
     metrics: [
       { label: "Fallback", value: "OpenRouter -> HF Qwen2.5" },
       { label: "Embeddings", value: "MiniLM-L6-v2" },
