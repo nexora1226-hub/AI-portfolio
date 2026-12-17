@@ -143,7 +143,7 @@ export const RagDemoModal: React.FC<RagDemoModalProps> = ({ isOpen, onClose }) =
         <div className="px-5 py-3 bg-emerald-500/10 border-b border-emerald-500/20 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-[#0F2419] dark:text-emerald-200 font-mono">
             {getIcon('FileText', { size: 15, className: 'text-emerald-600 dark:text-emerald-400' })}
-            <span>Fixed Knowledge Base: <strong>farhan-store-faq.pdf</strong></span>
+            <span>Fixed Knowledge Base: <strong>farhan-store-faq.pdf</strong> (6 Pages)</span>
           </div>
           <div className="flex items-center gap-2">
             <a
