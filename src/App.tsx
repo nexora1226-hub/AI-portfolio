@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Preloader } from './components/Preloader';
-import { CustomCursor } from './components/CustomCursor';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { ScrollProgress } from './components/ScrollProgress';
-import { BackgroundMesh } from './components/BackgroundMesh';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Marquee } from './components/Marquee';
@@ -16,15 +14,22 @@ import { CtaBanner } from './components/CtaBanner';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { AuthProvider } from './contexts/AuthContext';
-import { AuthModal } from './components/AuthModal';
-import { DoctorChatbotDemo } from './components/DoctorChatbotDemo';
-import { AdminDashboardModal } from './components/AdminDashboardModal';
-import { AgencyLayout } from './components/AgencyLayout';
-import { useLenis } from './hooks/useLenis';
 import { trackTelemetry } from './lib/telemetry';
 
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const DoctorChatbotDemo = lazy(() =>
+  import('./components/DoctorChatbotDemo').then((m) => ({ default: m.DoctorChatbotDemo }))
+);
+const AdminDashboardModal = lazy(() =>
+  import('./components/AdminDashboardModal').then((m) => ({ default: m.AdminDashboardModal }))
+);
+const AgencyLayout = lazy(() =>
+  import('./components/AgencyLayout').then((m) => ({ default: m.AgencyLayout }))
+);
+
 export const App: React.FC = () => {
-  const [preloaderComplete, setPreloaderComplete] = useState(false);
   const [portfolioLayout, setPortfolioLayout] = useState<'present' | 'agency'>(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('portfolio-layout') === 'agency' ? 'agency' : 'present';
@@ -40,9 +45,6 @@ export const App: React.FC = () => {
     }
     return 'light';
   });
-
-  // Initialize Lenis smooth scroll
-  useLenis();
 
   // Track initial page view once
   useEffect(() => {
@@ -105,74 +107,75 @@ export const App: React.FC = () => {
   };
 
   return (
-    <AuthProvider>
-      {portfolioLayout === 'agency' ? (
-        <>
-          <AgencyLayout />
-          <AuthModal />
-          <DoctorChatbotDemo />
-          <AdminDashboardModal />
-        </>
-      ) : (
-        <div className="relative min-h-screen bg-[#F7F9F4] text-[#0F2419] dark:bg-[#050510] dark:text-slate-100 transition-colors duration-300">
-        {/* 1. Cinematic Preloader */}
-        <Preloader onComplete={() => setPreloaderComplete(true)} />
+    <MotionConfig reducedMotion="always">
+      <AuthProvider>
+        <Suspense fallback={null}>
+          {portfolioLayout === 'agency' ? (
+            <>
+              <AgencyLayout />
+              <AuthModal />
+              <DoctorChatbotDemo />
+              <AdminDashboardModal />
+            </>
+          ) : (
+            <div className="relative min-h-screen bg-[#F7F9F4] text-[#0F2419] dark:bg-[#050510] dark:text-slate-100 transition-colors duration-200">
+              {/* Lightweight Scroll Progress Bar */}
+              <ScrollProgress />
 
-        {/* 2. Custom Magnetic Trailing Cursor */}
-        <CustomCursor />
+              {/* Static CSS Ambient Glow (Zero Canvas/JS Overhead) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.08),transparent_45%)]"
+              />
 
-        {/* 3. Gradient Scroll Progress Bar */}
-        <ScrollProgress />
+              {/* Floating Glass Pill Navbar */}
+              <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
-        {/* 4. Ambient Particle Canvas & Aurora Mesh Background */}
-        <BackgroundMesh />
+              {/* Main Content Layout */}
+              <main className="relative">
+                {/* Hero */}
+                <Hero ready={true} />
 
-        {/* 5. Floating Glass Pill Navbar */}
-        <Navbar theme={theme} onToggleTheme={toggleTheme} />
+                {/* Infinite Marquee */}
+                <Marquee />
 
-        {/* Main Content Layout */}
-        <main className="relative">
-          {/* Section 1: Hero */}
-          <Hero ready={preloaderComplete} />
+                {/* Section 1: Projects & Workflow Architecture */}
+                <Projects />
 
-          {/* Section 2: Infinite Marquee */}
-          <Marquee />
+                {/* Section 2: About Bento Grid */}
+                <About />
 
-          {/* Section 1: Projects & Workflow Architecture */}
-          <Projects />
+                {/* Section 3: Skills & Tech Marquee */}
+                <Skills />
 
-          {/* Section 2: About Bento Grid */}
-          <About />
+                {/* Section 4: Services & Offerings */}
+                <Services />
 
-          {/* Section 3: Skills & Tech Marquee */}
-          <Skills />
+                {/* Section 5: Process (How I Work) */}
+                <Process />
 
-          {/* Section 4: Services & Offerings */}
-          <Services />
+                {/* Section 6: Public Visitor Feedback */}
+                <Feedback />
 
-          {/* Section 5: Process (How I Work) */}
-          <Process />
+                {/* Section 7: CTA Banner */}
+                <CtaBanner />
 
-          {/* Section 6: Public Visitor Feedback */}
-          <Feedback />
+                {/* Section 8: Contact Form & Channels */}
+                <Contact />
+              </main>
 
-          {/* Section 7: CTA Banner */}
-          <CtaBanner />
+              {/* Footer */}
+              <Footer />
 
-          {/* Section 8: Contact Form & Channels */}
-          <Contact />
-        </main>
-
-        {/* Section 12: Footer */}
-        <Footer />
-
-          {/* Interactive Auth, Live AI Demo & Admin Portals */}
-          <AuthModal />
-          <DoctorChatbotDemo />
-          <AdminDashboardModal />
-        </div>
-      )}
-    </AuthProvider>
+              {/* Interactive Auth, Live AI Demo & Admin Portals (Lazy Loaded) */}
+              <AuthModal />
+              <DoctorChatbotDemo />
+              <AdminDashboardModal />
+            </div>
+          )}
+        </Suspense>
+      </AuthProvider>
+    </MotionConfig>
   );
 };
 
