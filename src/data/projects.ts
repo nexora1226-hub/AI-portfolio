@@ -272,28 +272,30 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "ecommerce-rag-fallback",
-    title: "E-Commerce RAG Chatbot with Dual-Model Fallback",
-    subtitle: "Farhan Store Smart Shopping Assistant with 99.9% Uptime",
+    title: "AI Portfolio - RAG Agent (Farhan Store)",
+    subtitle: "Farhan Store Smart Shopping Assistant with Dual-Model Fallback & Fixed FAQ PDF",
     category: "AI Agents",
     complexity: "Advanced",
-    shortDescription: "Embeddable retail assistant with vector search across electronics catalogs and automatic fallback LLM failover for zero downtime.",
-    fullDescription: "Built for online stores (Farhan Store demo: smartwatches, wireless headphones, mechanical keyboards), this bot retrieves exact product specs and warranty terms using LangChain RAG. Crucially, it configures an automated fallback model (Primary Gemini + OpenAI Fallback) so customer service is never interrupted by provider outages.",
+    shortDescription: "Live RAG shopping & FAQ assistant grounded in a fixed Farhan Store FAQ PDF and vector store, featuring OpenRouter primary + HuggingFace Qwen2.5 fallback.",
+    fullDescription: "Powered by n8n workflow AI Portfolio - RAG Agent (bPO5gx8w3XQCT2VY) and paired with a fixed Farhan Store FAQ PDF covering refund policy, delivery time, warranty, office hours, and payment methods. Uses HuggingFace sentence-transformers/all-MiniLM-L6-v2 embeddings with Simple Vector Store, OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free as primary LLM, and automatic failover to HuggingFace Qwen/Qwen2.5-7B-Instruct.",
     image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
+    featured: true,
+    demoAvailable: true,
+    n8nWorkflowId: "bPO5gx8w3XQCT2VY",
     metrics: [
-      { label: "Fallback", value: "Dual LLM Failover" },
-      { label: "Uptime", value: "99.99% Reliability" },
-      { label: "Search", value: "Vector Knowledge Base" },
+      { label: "Fallback", value: "OpenRouter -> HF Qwen2.5" },
+      { label: "Embeddings", value: "MiniLM-L6-v2" },
+      { label: "Knowledge Base", value: "Fixed FAQ PDF + Vector" },
       { label: "Domain", value: "Retail & E-Commerce" }
     ],
-    tools: ["LangChain Agent", "Gemini Primary", "OpenAI Fallback", "Vector Store", "Public Chat Trigger"],
+    tools: ["n8n RAG Agent", "OpenRouter Primary", "HuggingFace Fallback", "MiniLM-L6-v2 Embeddings", "Fixed FAQ PDF"],
     highlights: [
-      "Automatic failover switches to secondary LLM within 200ms of any error",
-      "Grounded product recommendations prevent hallucinations",
-      "Direct link generation to product checkout carts",
-      "Customizable brand tone and customer support guidelines"
+      "Includes downloadable fixed FAQ PDF (Refund, Delivery Time, Warranty, Office Hours)",
+      "Automatic failover from OpenRouter to HuggingFace Qwen/Qwen2.5-7B-Instruct",
+      "Shared RAG Conversation Memory & Simple Vector Store retrieval tool",
+      "Safe store fallback reply ensures zero broken responses"
     ],
-    workflowDetails: "Chat Trigger -> Embeddings Lookup -> AI Agent with Primary Gemini Model -> If Error -> Trigger OpenAI Fallback Model -> Output Verified Store Advice."
+    workflowDetails: "RAG Chat Trigger -> Farhan Store Agent (OpenRouter Primary + Vector Store + Memory) -> On Error -> Farhan Store Agent (HuggingFace Qwen2.5 Fallback) -> Safe Store Reply."
   },
   {
     id: "youtube-to-linkedin-autoposter",

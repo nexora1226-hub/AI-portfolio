@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!api/|privacy\\.html|service\\.html|terms\\.html).*)",
+      "source": "/((?!api/|privacy\\.html|service\\.html|terms\\.html|farhan-store-faq\\.pdf).*)",
       "destination": "/index.html"
     }
   ],

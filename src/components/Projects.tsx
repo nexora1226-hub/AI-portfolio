@@ -12,6 +12,7 @@ import { trackTelemetry } from '../lib/telemetry';
 import { ScopeFormModal } from './ScopeFormModal';
 import { StockAnalyzerModal } from './StockAnalyzerModal';
 import { CidIncidentModal } from './CidIncidentModal';
+import { RagDemoModal } from './RagDemoModal';
 
 const DEFAULT_VISIBLE_PROJECTS = 9;
 
@@ -244,6 +245,7 @@ export const Projects: React.FC = () => {
   const [scopeFormOpen, setScopeFormOpen] = useState<boolean>(false);
   const [stockModalOpen, setStockModalOpen] = useState<boolean>(false);
   const [cidModalOpen, setCidModalOpen] = useState<boolean>(false);
+  const [ragModalOpen, setRagModalOpen] = useState<boolean>(false);
   const { user, openAuthModal, openDemoModal } = useAuth();
 
   const handleOpenDemo = (project: ProjectItem) => {
@@ -253,6 +255,8 @@ export const Projects: React.FC = () => {
       setStockModalOpen(true);
     } else if (project.id === 'cid-incident-reporting') {
       setCidModalOpen(true);
+    } else if (project.id === 'ecommerce-rag-fallback') {
+      setRagModalOpen(true);
     } else {
       openDemoModal(project);
     }
@@ -764,6 +768,9 @@ export const Projects: React.FC = () => {
 
       {/* Live CID Incident Reporting Modal */}
       <CidIncidentModal isOpen={cidModalOpen} onClose={() => setCidModalOpen(false)} />
+
+      {/* Live RAG Agent & Fixed FAQ PDF Modal */}
+      <RagDemoModal isOpen={ragModalOpen} onClose={() => setRagModalOpen(false)} />
     </section>
   );
 };
