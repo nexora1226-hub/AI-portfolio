@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getIcon } from '../utils/icons';
 import { trackTelemetry } from '../lib/telemetry';
+import { FREE_TIER_DEMO_NOTICE } from '../lib/demoNotice';
 
 interface CidIncidentModalProps {
   isOpen: boolean;
@@ -290,8 +291,9 @@ export const CidIncidentModal: React.FC<CidIncidentModalProps> = ({ isOpen, onCl
                 </div>
 
                 {errorMsg && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-mono text-rose-700 dark:text-rose-300">
-                    {errorMsg}
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-mono text-rose-700 dark:text-rose-300 space-y-1.5">
+                    <p>{errorMsg}</p>
+                    <p className="text-[11px] font-sans opacity-85">{FREE_TIER_DEMO_NOTICE}</p>
                   </div>
                 )}
 

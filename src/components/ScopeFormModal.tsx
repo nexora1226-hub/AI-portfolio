@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getIcon } from '../utils/icons';
 import { trackTelemetry } from '../lib/telemetry';
+import { FREE_TIER_DEMO_NOTICE } from '../lib/demoNotice';
 
 interface ScopeFormModalProps {
   isOpen: boolean;
@@ -211,7 +212,10 @@ export const ScopeFormModal: React.FC<ScopeFormModalProps> = ({ isOpen, onClose 
                       size: 15,
                       className: 'shrink-0 mt-0.5 text-rose-600 dark:text-rose-400',
                     })}
-                    <span>{errorMsg}</span>
+                    <div className="space-y-1">
+                      <p>{errorMsg}</p>
+                      <p className="text-[11px] opacity-85">{FREE_TIER_DEMO_NOTICE}</p>
+                    </div>
                   </div>
                 )}
 

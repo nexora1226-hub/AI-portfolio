@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { personalInfo } from '../data';
 import { type DemoChatMessage } from '../lib/supabase';
 import { getIcon } from '../utils/icons';
+import { FREE_TIER_DEMO_NOTICE } from '../lib/demoNotice';
 
 type DemoProjectId = 'doctor-ai-chatbot' | 'facebook-sales-agent' | 'whatsapp-business-engine';
 
@@ -682,7 +683,10 @@ export const DoctorChatbotDemo: React.FC = () => {
           {errorBanner && (
             <div className="mx-4 sm:mx-6 mb-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/70 border border-rose-500/40 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
               {getIcon('AlertCircle', { size: 15, className: 'shrink-0 mt-0.5 text-rose-600 dark:text-rose-400' })}
-              <span>{errorBanner}</span>
+              <div className="space-y-1">
+                <p>{errorBanner}</p>
+                <p className="text-[11px] opacity-85">{FREE_TIER_DEMO_NOTICE}</p>
+              </div>
             </div>
           )}
 
