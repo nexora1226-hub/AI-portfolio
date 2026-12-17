@@ -15,9 +15,6 @@ const TIMELINE_OPTIONS = [
   'Just Exploring',
 ] as const;
 
-const N8N_SCOPE_FALLBACK_URL =
-  'https://guss009.app.n8n.cloud/webhook/ai-automation-scope-inquiry';
-
 export const ScopeFormModal: React.FC<ScopeFormModalProps> = ({ isOpen, onClose }) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -81,20 +78,11 @@ export const ScopeFormModal: React.FC<ScopeFormModalProps> = ({ isOpen, onClose 
     let statusCode = 0;
 
     try {
-      let res = await fetch('/api/scope-inquiry', {
+      const res = await fetch('/api/scope-inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-
-      // Fallback directly to n8n webhook if /api/scope-inquiry returns 404 in local Vite dev
-      if (res.status === 404) {
-        res = await fetch(N8N_SCOPE_FALLBACK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
 
       statusCode = res.status;
       if (!res.ok) {

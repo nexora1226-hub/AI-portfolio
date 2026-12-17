@@ -66,8 +66,7 @@ const FAQS = [
   },
 ];
 
-const N8N_CONTACT_WEBHOOK =
-  'https://guss009.app.n8n.cloud/webhook/website-contact-transmit';
+const N8N_CONTACT_WEBHOOK = '/api/contact';
 
 export const AgencyLayout: React.FC = () => {
   const {

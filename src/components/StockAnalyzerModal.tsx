@@ -40,8 +40,7 @@ interface StockAnalysis {
   warning?: string;
 }
 
-const STOCK_ANALYZER_WEBHOOK_URL =
-  'https://guss009.app.n8n.cloud/webhook/ai-portfolio-stock-market';
+const STOCK_ANALYZER_WEBHOOK_URL = '/api/stock-market';
 
 const QUICK_TICKERS = ['ACI', 'GP', 'SQURPHARMA', 'BRACBANK', 'BATBC', 'ROBI'];
 

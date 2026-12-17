@@ -8,7 +8,7 @@ interface CidIncidentModalProps {
   onClose: () => void;
 }
 
-const CID_WEBHOOK_URL = 'https://guss009.app.n8n.cloud/webhook/cid-incident-report';
+const CID_WEBHOOK_URL = '/api/cid-incident';
 
 const formatNow = () => {
   const d = new Date();

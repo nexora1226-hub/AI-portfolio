@@ -6,7 +6,7 @@ import { getIcon } from '../utils/icons';
 import { submitContactInquiry } from '../lib/supabase';
 import { trackTelemetry } from '../lib/telemetry';
 
-const CONTACT_TRANSMIT_WEBHOOK_URL = 'https://guss009.app.n8n.cloud/webhook/website-contact-transmit';
+const CONTACT_TRANSMIT_WEBHOOK_URL = '/api/contact';
 
 const initialFormState = {
   name: '',
