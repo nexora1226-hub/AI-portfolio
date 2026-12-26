@@ -1,7 +1,7 @@
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_N8N_STOCK_WEBHOOK_URL =
-  'https://guss009.app.n8n.cloud/webhook/ai-portfolio-stock-market';
+  'https://ethan004.app.n8n.cloud/webhook/ai-portfolio-stock-market';
 
 function cleanString(value: unknown, maxLen = 40): string {
   return typeof value === 'string' ? value.trim().slice(0, maxLen) : '';

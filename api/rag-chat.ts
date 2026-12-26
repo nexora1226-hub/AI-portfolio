@@ -1,7 +1,7 @@
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_N8N_RAG_CHAT_URL =
-  'https://guss009.app.n8n.cloud/webhook/e228ed25-f2bf-41ea-955e-c7ba227ca8f4/chat';
+  'https://ethan004.app.n8n.cloud/webhook/85874c16-4322-4923-a472-07b2caf4d08a/chat';
 
 const FAQ_SECTIONS = [
   {

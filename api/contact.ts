@@ -1,7 +1,7 @@
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_N8N_CONTACT_WEBHOOK_URL =
-  'https://guss009.app.n8n.cloud/webhook/website-contact-transmit';
+  'https://ethan004.app.n8n.cloud/webhook/website-contact-transmit';
 
 function cleanString(value: unknown, maxLen = 500): string {
   return typeof value === 'string' ? value.trim().slice(0, maxLen) : '';

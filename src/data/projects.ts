@@ -277,7 +277,7 @@ export const projects: ProjectItem[] = [
     category: "AI Agents",
     complexity: "Advanced",
     shortDescription: "Live RAG shopping & FAQ assistant grounded in a fixed Farhan Store FAQ PDF and vector store, featuring OpenRouter primary + HuggingFace Qwen2.5 fallback.",
-    fullDescription: "Powered by n8n workflow AI Portfolio - RAG Agent (bPO5gx8w3XQCT2VY) and paired with a fixed Farhan Store FAQ PDF covering refund policy, delivery time, warranty, office hours, and payment methods. Uses HuggingFace sentence-transformers/all-MiniLM-L6-v2 embeddings with Simple Vector Store, OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free as primary LLM, and automatic failover to HuggingFace Qwen/Qwen2.5-7B-Instruct.",
+    fullDescription: "Powered by n8n workflow AI Portfolio - RAG Agent (xp0I0FEWoNJ5i5xb) and paired with a fixed Farhan Store FAQ PDF covering refund policy, delivery time, warranty, office hours, and payment methods. Uses HuggingFace sentence-transformers/all-MiniLM-L6-v2 embeddings with Simple Vector Store, OpenRouter primary LLM, and automatic failover to HuggingFace Qwen/Qwen2.5-7B-Instruct.",
     image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=80",
     featured: true,
     demoAvailable: true,

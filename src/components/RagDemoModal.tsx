@@ -30,7 +30,7 @@ export const RagDemoModal: React.FC<RagDemoModalProps> = ({ isOpen, onClose }) =
       id: 'welcome',
       role: 'assistant',
       content:
-        'Welcome to Farhan Store! Ask me about our Refund Policy, Delivery Time, Warranty, Office Hours, or Payment Methods — grounded in our fixed FAQ PDF & RAG Agent (`bPO5gx8w3XQCT2VY`).',
+        'Welcome to Farhan Store! Ask me about our Refund Policy, Delivery Time, Warranty, Office Hours, or Payment Methods — grounded in our fixed FAQ PDF & RAG Agent (`xp0I0FEWoNJ5i5xb`).',
     },
   ]);
   const [input, setInput] = useState('');
@@ -119,7 +119,7 @@ export const RagDemoModal: React.FC<RagDemoModalProps> = ({ isOpen, onClose }) =
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-bold">
-                LIVE RAG • bPO5gx8w3XQCT2VY
+                LIVE RAG • xp0I0FEWoNJ5i5xb
               </span>
               <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                 Dual-Model Fallback
