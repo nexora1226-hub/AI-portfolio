@@ -414,3 +414,73 @@ GRANT ALL ON public.site_settings TO service_role;
 INSERT INTO public.site_settings (key, value)
 VALUES ('portfolio_layout', '"present"'::jsonb)
 ON CONFLICT (key) DO NOTHING;
+
+-- ------------------------------------------------------------------------------
+-- 10. LEAD GENERATION PRIVATE SPREADSHEETS, PER-USER TABS & PERSISTENT HISTORY
+-- ------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.lead_gen_spreadsheets (
+    id TEXT PRIMARY KEY,
+    part_number INTEGER NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    tab_count INTEGER NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now())
+);
+
+ALTER TABLE public.lead_gen_spreadsheets ENABLE ROW LEVEL SECURITY;
+-- Strictly server-only (service_role); no anon/authenticated policies.
+GRANT ALL ON public.lead_gen_spreadsheets TO service_role;
+
+INSERT INTO public.lead_gen_spreadsheets (id, part_number, title, tab_count, is_active)
+VALUES ('1rriOxY2D5MfijM6i1ZIYu-bQM6X3y1QeEVNScU417XA', 1, 'AI Portfolio Leads - Part 1', 0, true)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS public.lead_gen_user_sheets (
+    user_id UUID PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+    spreadsheet_id TEXT NOT NULL REFERENCES public.lead_gen_spreadsheets(id),
+    sheet_tab TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now())
+);
+
+ALTER TABLE public.lead_gen_user_sheets ENABLE ROW LEVEL SECURITY;
+-- Strictly server-only (service_role); no anon/authenticated policies.
+GRANT ALL ON public.lead_gen_user_sheets TO service_role;
+
+CREATE TABLE IF NOT EXISTS public.lead_gen_leads (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    place_id TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    category_name TEXT NOT NULL DEFAULT '',
+    price TEXT NOT NULL DEFAULT '',
+    rating TEXT NOT NULL DEFAULT '',
+    reviews_count INTEGER NOT NULL DEFAULT 0,
+    phone TEXT NOT NULL DEFAULT '',
+    website TEXT NOT NULL DEFAULT '',
+    emails TEXT NOT NULL DEFAULT '',
+    address TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL DEFAULT '',
+    postal_code TEXT NOT NULL DEFAULT '',
+    country_code TEXT NOT NULL DEFAULT '',
+    google_maps_url TEXT NOT NULL DEFAULT '',
+    lead_quality_score TEXT NOT NULL DEFAULT '',
+    search_keyword TEXT NOT NULL DEFAULT '',
+    search_location TEXT NOT NULL DEFAULT '',
+    scraped_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now()),
+    UNIQUE (user_id, place_id)
+);
+
+CREATE INDEX IF NOT EXISTS lead_gen_leads_user_scraped_idx
+    ON public.lead_gen_leads (user_id, scraped_at DESC);
+
+ALTER TABLE public.lead_gen_leads ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can read own lead_gen_leads" ON public.lead_gen_leads;
+CREATE POLICY "Users can read own lead_gen_leads"
+    ON public.lead_gen_leads
+    FOR SELECT
+    TO authenticated
+    USING ((SELECT auth.uid()) = user_id OR (SELECT private.is_admin()));
+
+GRANT SELECT ON public.lead_gen_leads TO authenticated;
+GRANT ALL ON public.lead_gen_leads TO service_role;

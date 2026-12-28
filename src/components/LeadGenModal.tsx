@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { getIcon } from '../utils/icons';
@@ -31,13 +31,21 @@ interface LeadRecord {
   scrapedAt?: string;
 }
 
+interface UsageInfo {
+  used: number;
+  max: number;
+  remaining: number;
+  isAdmin: boolean;
+}
+
 interface LeadGenResponse {
   ok?: boolean;
   count?: number;
   keyword?: string;
   location?: string;
-  sheetUrl?: string;
   leads?: LeadRecord[];
+  usage?: UsageInfo;
+  code?: string;
   error?: string;
 }
 
@@ -57,8 +65,35 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
   const [enrichContacts, setEnrichContacts] = useState(true);
   const [skipClosedPlaces, setSkipClosedPlaces] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [result, setResult] = useState<LeadGenResponse | null>(null);
+  const [leads, setLeads] = useState<LeadRecord[]>([]);
+  const [lastRunCount, setLastRunCount] = useState<number | null>(null);
+  const [usage, setUsage] = useState<UsageInfo | null>(null);
+  const [copiedAll, setCopiedAll] = useState(false);
+  const [copiedRowKey, setCopiedRowKey] = useState<string | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    if (!session?.access_token) return;
+    setHistoryLoading(true);
+    try {
+      const res = await fetch('/api/lead-gen', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+      const payload: LeadGenResponse | null = await res.json().catch(() => null);
+      if (res.ok && payload?.ok) {
+        setLeads(payload.leads || []);
+        if (payload.usage) setUsage(payload.usage);
+      }
+    } catch {
+      // Non-blocking history fetch
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [session?.access_token]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,13 +101,23 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
+    if (user && session?.access_token) {
+      loadHistory();
+    }
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, user, session?.access_token, loadHistory]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !session?.access_token) {
       openAuthModal('login');
+      return;
+    }
+
+    if (usage && !usage.isAdmin && usage.remaining <= 0) {
+      setErrorMsg(
+        `You have used all ${usage.max} free Lead Generation runs. Contact PK to unlock unlimited lead generation.`
+      );
       return;
     }
 
@@ -112,11 +157,16 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
         statusCode: res.status,
       });
 
+      if (payload?.usage) {
+        setUsage(payload.usage);
+      }
+
       if (!res.ok || !payload || payload.ok === false) {
         throw new Error(payload?.error || `Lead generation failed (HTTP ${res.status})`);
       }
 
-      setResult(payload);
+      setLeads(payload.leads || []);
+      setLastRunCount(payload.count ?? 0);
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : 'Unable to reach Lead Generation workflow.'
@@ -126,57 +176,71 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
     }
   };
 
-  const handleExportCsv = () => {
-    const leads = result?.leads || [];
+  const sanitizeCell = (val: unknown) =>
+    String(val ?? '')
+      .replace(/[\t\r\n]+/g, ' ')
+      .trim();
+
+  const handleCopyAll = async () => {
     if (leads.length === 0) return;
     const headers = [
       'Title',
       'Category',
+      'Score',
       'Rating',
       'Reviews',
-      'Quality Score',
       'Phone',
       'Emails',
       'Website',
       'Address',
       'City',
       'Google Maps URL',
+      'Search Query',
     ];
-    const escapeCsv = (val: unknown) => {
-      const str = String(val ?? '');
-      if (str.includes('"') || str.includes(',') || str.includes('\n')) {
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-      return str;
-    };
     const rows = leads.map((l) =>
       [
         l.title,
         l.categoryName,
+        l.leadQualityScore,
         l.rating,
         l.reviewsCount,
-        l.leadQualityScore,
         l.phone,
         l.emails,
         l.website,
         l.address,
         l.city,
         l.googleMapsUrl,
+        l.searchKeyword && l.searchLocation ? `${l.searchKeyword} (${l.searchLocation})` : '',
       ]
-        .map(escapeCsv)
-        .join(',')
+        .map(sanitizeCell)
+        .join('\t')
     );
-    const csv = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `leads-${keyword.trim().toLowerCase().replace(/\s+/g, '-')}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const tsv = [headers.join('\t'), ...rows].join('\n');
+    await navigator.clipboard.writeText(tsv);
+    setCopiedAll(true);
+    setTimeout(() => setCopiedAll(false), 2000);
   };
 
-  const leads = result?.leads || [];
+  const handleCopyRow = async (lead: LeadRecord, key: string) => {
+    const tsv = [
+      lead.title,
+      lead.categoryName,
+      lead.leadQualityScore,
+      lead.rating,
+      lead.phone,
+      lead.emails,
+      lead.website,
+      lead.address,
+      lead.googleMapsUrl,
+    ]
+      .map(sanitizeCell)
+      .join('\t');
+    await navigator.clipboard.writeText(tsv);
+    setCopiedRowKey(key);
+    setTimeout(() => setCopiedRowKey((prev) => (prev === key ? null : prev)), 1800);
+  };
+
+  const limitReached = Boolean(usage && !usage.isAdmin && usage.remaining <= 0);
 
   return (
     <AnimatePresence>
@@ -197,13 +261,13 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
             className="w-full max-w-5xl rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col"
           >
             {/* Header */}
-            <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/80 dark:bg-zinc-900/60">
+            <div className="px-6 py-5 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/80 dark:bg-zinc-900/60">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                   {getIcon('MapPin', { className: 'w-5 h-5' })}
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
                       Location-Based Lead Generation &amp; Enrichment
                     </h3>
@@ -212,17 +276,35 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
                     </span>
                   </div>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Apify Google Maps Scraper &rarr; Contact Enrichment &rarr; Quality Scoring &rarr; Deduplication &rarr; Google Sheets Sync
+                    Private Per-User Lead Vault &bull; Apify Google Maps Scraper &bull; Copy-Only Export
                   </p>
                 </div>
               </div>
-              <button
-                onClick={onClose}
-                aria-label="Close lead generation modal"
-                className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
-              >
-                {getIcon('X', { className: 'w-4 h-4' })}
-              </button>
+
+              <div className="flex items-center gap-3">
+                {user && usage && (
+                  <span
+                    className={`px-3 py-1.5 rounded-full text-xs font-mono font-semibold border ${
+                      usage.isAdmin
+                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                        : usage.remaining > 0
+                          ? 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-800'
+                          : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/25'
+                    }`}
+                  >
+                    {usage.isAdmin
+                      ? 'Admin • Unlimited'
+                      : `Runs Remaining: ${usage.remaining} / ${usage.max}`}
+                  </span>
+                )}
+                <button
+                  onClick={onClose}
+                  aria-label="Close lead generation modal"
+                  className="w-9 h-9 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                >
+                  {getIcon('X', { className: 'w-4 h-4' })}
+                </button>
+              </div>
             </div>
 
             {/* Body */}
@@ -234,10 +316,10 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
                   </div>
                   <div className="max-w-lg mx-auto space-y-2">
                     <h4 className="text-lg font-bold text-zinc-900 dark:text-white">
-                      Sign in to Run Live Location-Based Lead Generation
+                      Sign in for 5 Free Location-Based Lead Generation Runs
                     </h4>
                     <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                      Sign in with Google or create a free demo user account to launch real Apify Google Maps scrapes, score leads, and export results to CSV or Google Sheets.
+                      Sign in with Google or create a free demo user account to launch real Apify Google Maps scrapes, store your leads in your private vault, and copy them directly into any spreadsheet.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -363,13 +445,18 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
 
                       <button
                         type="submit"
-                        disabled={loading}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold shadow-sm transition-colors"
+                        disabled={loading || limitReached}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition-colors"
                       >
                         {loading ? (
                           <>
                             <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                             <span>Scraping &amp; Enriching Leads...</span>
+                          </>
+                        ) : limitReached ? (
+                          <>
+                            {getIcon('Lock', { className: 'w-4 h-4' })}
+                            <span>Demo Quota Exhausted (0 / 5)</span>
                           </>
                         ) : (
                           <>
@@ -394,64 +481,62 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
                     </div>
                   )}
 
-                  {/* Results */}
-                  {result && (
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-500/20 px-4 py-3">
-                        <div className="flex flex-wrap items-center gap-3 text-sm">
-                          <span className="font-bold text-emerald-800 dark:text-emerald-300">
-                            {result.count ?? leads.length} Qualified Leads Found
-                          </span>
+                  {/* Results / Private History */}
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-500/20 px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-3 text-sm">
+                        <span className="font-bold text-emerald-800 dark:text-emerald-300">
+                          {historyLoading
+                            ? 'Loading your saved leads...'
+                            : `${leads.length} Saved Leads in Your Private Vault`}
+                        </span>
+                        {lastRunCount !== null && (
                           <span className="text-zinc-500 dark:text-zinc-400 text-xs">
-                            Query: &ldquo;{result.keyword || keyword}&rdquo; in {result.location || location}
+                            Last run added/updated {lastRunCount} leads
                           </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {result.sheetUrl && (
-                            <a
-                              href={result.sheetUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-emerald-500/40 transition-colors"
-                            >
-                              {getIcon('ExternalLink', { className: 'w-3.5 h-3.5' })}
-                              <span>Open Google Sheet</span>
-                            </a>
-                          )}
-                          {leads.length > 0 && (
-                            <button
-                              type="button"
-                              onClick={handleExportCsv}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
-                            >
-                              {getIcon('Download', { className: 'w-3.5 h-3.5' })}
-                              <span>Export CSV</span>
-                            </button>
-                          )}
-                        </div>
+                        )}
                       </div>
+                      {leads.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleCopyAll}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+                        >
+                          {getIcon(copiedAll ? 'Check' : 'Copy', { className: 'w-3.5 h-3.5' })}
+                          <span>
+                            {copiedAll
+                              ? 'Copied All (Paste into Sheets/Excel)!'
+                              : 'Copy All Leads (Spreadsheet Format)'}
+                          </span>
+                        </button>
+                      )}
+                    </div>
 
-                      {leads.length === 0 ? (
-                        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
-                          No leads matched your filters ({minRating}+ rating). Try lowering Min Rating or broadening the location.
-                        </div>
-                      ) : (
-                        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
-                          <table className="w-full text-left border-collapse text-xs">
-                            <thead>
-                              <tr className="bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 uppercase font-mono">
-                                <th className="py-3 px-3.5">Business</th>
-                                <th className="py-3 px-3.5">Score</th>
-                                <th className="py-3 px-3.5">Rating</th>
-                                <th className="py-3 px-3.5">Phone</th>
-                                <th className="py-3 px-3.5">Email / Web</th>
-                                <th className="py-3 px-3.5">Address</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                              {leads.map((lead, idx) => (
+                    {!historyLoading && leads.length === 0 ? (
+                      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
+                        No leads generated yet. Enter a niche and location above to run your first scrape.
+                      </div>
+                    ) : leads.length > 0 ? (
+                      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-x-auto">
+                        <table className="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr className="bg-zinc-50 dark:bg-zinc-900/80 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 uppercase font-mono">
+                              <th className="py-3 px-3.5">Business</th>
+                              <th className="py-3 px-3.5">Score</th>
+                              <th className="py-3 px-3.5">Rating</th>
+                              <th className="py-3 px-3.5">Phone</th>
+                              <th className="py-3 px-3.5">Email / Web</th>
+                              <th className="py-3 px-3.5">Address</th>
+                              <th className="py-3 px-3.5 text-right">Copy</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                            {leads.map((lead, idx) => {
+                              const rowKey = lead.placeId || `${lead.title}-${idx}`;
+                              const isCopied = copiedRowKey === rowKey;
+                              return (
                                 <tr
-                                  key={lead.placeId || `${lead.title}-${idx}`}
+                                  key={rowKey}
                                   className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40"
                                 >
                                   <td className="py-3 px-3.5">
@@ -460,11 +545,12 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
                                     </div>
                                     <div className="text-[11px] text-zinc-500">
                                       {lead.categoryName || 'Local Business'}
+                                      {lead.searchKeyword ? ` • ${lead.searchKeyword}` : ''}
                                     </div>
                                   </td>
                                   <td className="py-3 px-3.5">
                                     <span className="inline-flex px-2 py-0.5 rounded-full font-mono font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                                      {lead.leadQualityScore ?? '0/100'}
+                                      {lead.leadQualityScore || '0/100'}
                                     </span>
                                   </td>
                                   <td className="py-3 px-3.5 text-zinc-700 dark:text-zinc-300">
@@ -507,14 +593,24 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
                                       </a>
                                     )}
                                   </td>
+                                  <td className="py-3 px-3.5 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopyRow(lead, rowKey)}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-emerald-500/40 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+                                    >
+                                      {getIcon(isCopied ? 'Check' : 'Copy', { className: 'w-3 h-3' })}
+                                      <span>{isCopied ? 'Copied' : 'Copy'}</span>
+                                    </button>
+                                  </td>
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : null}
+                  </div>
                 </>
               )}
             </div>
