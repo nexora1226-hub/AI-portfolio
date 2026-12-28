@@ -25,7 +25,7 @@ interface LeadRecord {
   postalCode?: string;
   countryCode?: string;
   googleMapsUrl?: string;
-  leadQualityScore?: number;
+  leadQualityScore?: string | number;
   searchKeyword?: string;
   searchLocation?: string;
   scrapedAt?: string;
@@ -464,7 +464,7 @@ export const LeadGenModal: React.FC<LeadGenModalProps> = ({ isOpen, onClose }) =
                                   </td>
                                   <td className="py-3 px-3.5">
                                     <span className="inline-flex px-2 py-0.5 rounded-full font-mono font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                                      {lead.leadQualityScore ?? 0}/100
+                                      {lead.leadQualityScore ?? '0/100'}
                                     </span>
                                   </td>
                                   <td className="py-3 px-3.5 text-zinc-700 dark:text-zinc-300">
