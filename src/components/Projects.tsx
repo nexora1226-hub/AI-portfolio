@@ -13,6 +13,7 @@ import { ScopeFormModal } from './ScopeFormModal';
 import { StockAnalyzerModal } from './StockAnalyzerModal';
 import { CidIncidentModal } from './CidIncidentModal';
 import { RagDemoModal } from './RagDemoModal';
+import { LeadGenModal } from './LeadGenModal';
 
 const DEFAULT_VISIBLE_PROJECTS = 9;
 
@@ -246,6 +247,7 @@ export const Projects: React.FC = () => {
   const [stockModalOpen, setStockModalOpen] = useState<boolean>(false);
   const [cidModalOpen, setCidModalOpen] = useState<boolean>(false);
   const [ragModalOpen, setRagModalOpen] = useState<boolean>(false);
+  const [leadGenModalOpen, setLeadGenModalOpen] = useState<boolean>(false);
   const { user, openAuthModal, openDemoModal } = useAuth();
 
   const handleOpenDemo = (project: ProjectItem) => {
@@ -257,6 +259,8 @@ export const Projects: React.FC = () => {
       setCidModalOpen(true);
     } else if (project.id === 'ecommerce-rag-fallback') {
       setRagModalOpen(true);
+    } else if (project.id === 'multi-platform-leads') {
+      setLeadGenModalOpen(true);
     } else {
       openDemoModal(project);
     }
@@ -771,6 +775,9 @@ export const Projects: React.FC = () => {
 
       {/* Live RAG Agent & Fixed FAQ PDF Modal */}
       <RagDemoModal isOpen={ragModalOpen} onClose={() => setRagModalOpen(false)} />
+
+      {/* Live Location-Based Lead Generation Modal */}
+      <LeadGenModal isOpen={leadGenModalOpen} onClose={() => setLeadGenModalOpen(false)} />
     </section>
   );
 };

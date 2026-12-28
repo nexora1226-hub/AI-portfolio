@@ -247,28 +247,29 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "multi-platform-leads",
-    title: "Multi-Platform Lead Generation & Scraping Engine",
-    subtitle: "Apify Google Scraper + Lead Enrichment + Google Sheets",
+    title: "Location-Based Lead Generation & Enrichment Engine",
+    subtitle: "Apify Google Maps Scraper + Contact Enrichment + Google Sheets",
     category: "Workflow Automation",
-    complexity: "Standard",
-    shortDescription: "Automated B2B lead generation engine querying Apify Google Search/Maps actors, cleaning data, and enriching spreadsheets with verified contacts.",
-    fullDescription: "Accepts target niche (e.g., 'Dentists', 'Math Teachers') and geographic location (e.g., 'USA', 'Bangladesh') from an n8n Form Trigger, initiates Apify scraping runs, removes duplicates and invalid numbers, and synchronizes clean prospect data into Google Sheets for marketing campaigns.",
+    complexity: "Advanced",
+    shortDescription: "Live B2B lead generation engine querying Apify Google Places actors by niche & location, enriching contacts, scoring lead quality, and syncing to Google Sheets.",
+    fullDescription: "Accepts target niche (e.g., 'Dentists', 'Software Agency') and geographic location (e.g., 'Austin, TX', 'Dhaka') from an authenticated web demo or webhook trigger, runs Apify Google Maps scraping with optional website email enrichment, filters closed/low-rated places, scores lead quality (0-100), deduplicates by Place ID, and upserts clean prospect records into Google Sheets.",
     image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
-    featured: false,
+    featured: true,
+    demoAvailable: true,
     metrics: [
-      { label: "Scraper", value: "Apify Google Actor" },
-      { label: "Enrichment", value: "Email & Phone Validation" },
+      { label: "Scraper", value: "Apify Google Maps" },
+      { label: "Scoring", value: "0-100 Lead Quality" },
       { label: "Sync Target", value: "Google Sheets CRM" },
-      { label: "Speed", value: "100+ Leads / Run" }
+      { label: "Deduplication", value: "Place ID Upsert" }
     ],
-    tools: ["Apify API", "Google Sheets", "n8n Form Trigger", "Data Sanitizer", "Cron Schedule"],
+    tools: ["Apify API", "Google Sheets", "n8n Webhook", "Lead Scoring", "CSV Export"],
     highlights: [
-      "Customizable niche and location triggers without manual scraping",
-      "Automated deduplication and regex phone/email validation",
-      "Direct live export to Google Sheets ready for sales teams",
-      "Scheduled weekly runs to keep prospect lists refreshed"
+      "Customizable niche, location, max results, and minimum rating filters",
+      "Automated Apify polling loop with Place ID deduplication and 0-100 scoring",
+      "Direct live upsert into Google Sheets plus instant CSV export in browser",
+      "Auth-gated serverless proxy protecting n8n and Apify credentials"
     ],
-    workflowDetails: "Form / Schedule Trigger -> Apify Run Actor -> Wait for Completion -> Fetch Dataset -> Filter & Clean Records -> Append to Google Sheets."
+    workflowDetails: "POST Webhook -> Normalize & Validate -> Apify Google Places Run + Polling -> Filter & Score Leads -> Deduplicate by Place ID -> Upsert Google Sheets -> Respond JSON."
   },
   {
     id: "ecommerce-rag-fallback",
