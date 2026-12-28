@@ -239,6 +239,60 @@ const ProjectCard: React.FC<{
   );
 };
 
+const DEMO_META_BY_ID: Record<string, { icon: string; label: string; modalLabel: string }> = {
+  'doctor-ai-chatbot': {
+    icon: 'Stethoscope',
+    label: 'Doctor AI (5 SMS)',
+    modalLabel: 'Launch Live AI Demo (5 Free SMS)',
+  },
+  'facebook-sales-agent': {
+    icon: 'MessageCircle',
+    label: 'Facebook Sales (20 SMS)',
+    modalLabel: 'Launch Live Sales Demo (20 Free SMS)',
+  },
+  'whatsapp-business-engine': {
+    icon: 'MessageSquare',
+    label: 'WhatsApp Sales (20 SMS)',
+    modalLabel: 'Launch Live WhatsApp Demo (20 Free SMS)',
+  },
+  'application-confirmation-email': {
+    icon: 'Mail',
+    label: 'Open Live Scope Form',
+    modalLabel: 'Open Live Scope Form',
+  },
+  'stock-market-vision-agent': {
+    icon: 'TrendingUp',
+    label: 'Stock Analyzer',
+    modalLabel: 'Launch Live Stock Analyzer',
+  },
+  'cid-incident-reporting': {
+    icon: 'ShieldAlert',
+    label: 'CID Dispatch Form',
+    modalLabel: 'Open Live CID Incident Form',
+  },
+  'multi-platform-leads': {
+    icon: 'MapPin',
+    label: 'Lead Gen & Enrichment',
+    modalLabel: 'Launch Lead Gen & Enrichment',
+  },
+  'ecommerce-rag-fallback': {
+    icon: 'Bot',
+    label: 'Farhan Store RAG Agent',
+    modalLabel: 'Launch Farhan Store RAG Demo',
+  },
+};
+
+const getDemoMeta = (project: ProjectItem) => {
+  const mapped = DEMO_META_BY_ID[project.id];
+  if (mapped) return mapped;
+  const fallbackLabel = project.demoButtonLabel || project.title;
+  return {
+    icon: 'Bot',
+    label: fallbackLabel,
+    modalLabel: `Launch ${fallbackLabel}`,
+  };
+};
+
 export const Projects: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<'All' | ProjectCategory>('All');
   const [showAllProjects, setShowAllProjects] = useState<boolean>(false);
@@ -399,42 +453,20 @@ export const Projects: React.FC = () => {
                 Login / Sign Up
               </button>
             )}
-            {liveDemoProjects.map((demoProj) => (
-              <button
-                key={demoProj.id}
-                type="button"
-                onClick={() => handleOpenDemo(demoProj)}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
-              >
-                {getIcon(
-                  demoProj.id === 'facebook-sales-agent'
-                    ? 'MessageCircle'
-                    : demoProj.id === 'whatsapp-business-engine'
-                    ? 'MessageSquare'
-                    : demoProj.id === 'application-confirmation-email'
-                    ? 'Mail'
-                    : demoProj.id === 'stock-market-vision-agent'
-                    ? 'TrendingUp'
-                    : demoProj.id === 'cid-incident-reporting'
-                    ? 'ShieldAlert'
-                    : 'Stethoscope',
-                  { size: 15 }
-                )}
-                <span>
-                  {demoProj.id === 'facebook-sales-agent'
-                    ? 'Facebook Sales (20 SMS)'
-                    : demoProj.id === 'whatsapp-business-engine'
-                    ? 'WhatsApp Sales (20 SMS)'
-                    : demoProj.id === 'application-confirmation-email'
-                    ? 'Open Live Scope Form'
-                    : demoProj.id === 'stock-market-vision-agent'
-                    ? 'Stock Analyzer'
-                    : demoProj.id === 'cid-incident-reporting'
-                    ? 'CID Dispatch Form'
-                    : 'Doctor AI (5 SMS)'}
-                </span>
-              </button>
-            ))}
+            {liveDemoProjects.map((demoProj) => {
+              const demoMeta = getDemoMeta(demoProj);
+              return (
+                <button
+                  key={demoProj.id}
+                  type="button"
+                  onClick={() => handleOpenDemo(demoProj)}
+                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 text-white font-mono text-xs font-bold shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
+                >
+                  {getIcon(demoMeta.icon, { size: 15 })}
+                  <span>{demoMeta.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -706,29 +738,8 @@ export const Projects: React.FC = () => {
                     }}
                     className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 font-bold text-sm text-white shadow-lg shadow-emerald-700/20 flex items-center gap-2 hover:opacity-95 transition-opacity cursor-pointer"
                   >
-                    {getIcon(
-                      activeModalProject.id === 'application-confirmation-email'
-                        ? 'Mail'
-                        : activeModalProject.id === 'stock-market-vision-agent'
-                        ? 'TrendingUp'
-                        : activeModalProject.id === 'cid-incident-reporting'
-                        ? 'ShieldAlert'
-                        : 'Bot',
-                      { size: 16 }
-                    )}
-                    <span>
-                      {activeModalProject.id === 'facebook-sales-agent'
-                        ? 'Launch Live Sales Demo (20 Free SMS)'
-                        : activeModalProject.id === 'whatsapp-business-engine'
-                        ? 'Launch Live WhatsApp Demo (20 Free SMS)'
-                        : activeModalProject.id === 'application-confirmation-email'
-                        ? 'Open Live Scope Form'
-                        : activeModalProject.id === 'stock-market-vision-agent'
-                        ? 'Launch Live Stock Analyzer'
-                        : activeModalProject.id === 'cid-incident-reporting'
-                        ? 'Open Live CID Incident Form'
-                        : 'Launch Live AI Demo (5 Free SMS)'}
-                    </span>
+                    {getIcon(getDemoMeta(activeModalProject).icon, { size: 16 })}
+                    <span>{getDemoMeta(activeModalProject).modalLabel}</span>
                   </button>
                 )}
 

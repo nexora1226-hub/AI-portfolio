@@ -92,6 +92,7 @@ export interface ProjectItem {
   workflowDetails: string;
   demoAvailable?: boolean;
   demoBadge?: string;
+  demoButtonLabel?: string;
   liveUrl?: string;
   githubUrl?: string;
 }
